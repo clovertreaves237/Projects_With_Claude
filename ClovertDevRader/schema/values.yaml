@@ -1,0 +1,54 @@
+# Controlled values: SRS §5.1 / ARCHITECTURE.md §4.3. Change only via an architecture revision.
+level: [1, 2, 3, 4]
+level_names: {1: Awareness, 2: Practical, 3: Engineering, 4: Advanced}
+domain: [D1, D2, D3, D4, D5, D6, D7, D8]
+domain_names:
+  D1: Frontend Foundations
+  D2: UI/UX and Visual Design
+  D3: Modern Frontend Engineering
+  D4: Engineering Quality
+  D5: AI Assisted Development
+  D6: Software Architecture and Product Thinking
+  D7: Technical Communication and Content Production
+  D8: Industry Intelligence
+status: [not-started, studying, investigating, practising, testing, ready-to-teach, producing, published, reviewing, needs-refinement]
+maturity: [announced, experimental, proposed, in-development, behind-flag, stable, production-ready, widely-supported]
+maturity_names:
+  announced: Announced
+  experimental: Experimental
+  proposed: Proposed
+  in-development: In development
+  behind-flag: Available behind a flag
+  stable: Available in a stable release
+  production-ready: Production ready
+  widely-supported: Widely supported
+gap_type: [conceptual, implementation, engineering, verification, communication, production]
+gap_severity: [critical, improvement]
+gap_status: [open, closed]
+cost: [free, paid, freemium]
+resource_role: [primary, supplementary, tool]
+creator_role: [primary, commentator]
+series: [CSS LAB, AI TO REALITY, UI RECONSTRUCTION, FRONTEND ENGINEERING, DESIGN EVOLUTION, DEVELOPER INSIGHTS]
+video_format: [long-form, short, reel, linkedin, live]
+video_status: [idea, scripting, recording, editing, ready, published]
+visibility: [private, public]
+category: [A, B, C, D, E, F, G, H, I, J]
+category_names:
+  A: Browser and web platform
+  B: CSS
+  C: JavaScript
+  D: Frameworks
+  E: Tooling
+  F: Design
+  G: Accessibility
+  H: Performance and security
+  I: AI development
+  J: Industry and ecosystem
+relevance: [1, 2, 3]
+rubric_item: [explained-without-script, implemented-independently, modified-example, debugged, compared-alternatives, explained-trade-offs, verified-result, recognised-limitations]
+review_period: [weekly, monthly, quarterly, content]
+experiment_kind: [project, ai-experiment]
+experiment_status: [planned, running, done]
+# v1.1 additions (2026-12-10): curriculum completeness (CU-02/CU-03), all additive.
+stage: [beginner, intermediate, advanced]
+resource_kind: [docs, course, book, article, reference, tool, video]

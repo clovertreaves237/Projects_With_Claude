@@ -1,0 +1,170 @@
+# Clovert Dev Radar: source registry (ARCHITECTURE.md §6.2).
+# Feeds verified 2026-12-10. `brief: true` = one of the 18 sources named in the Master Blueprint.
+# `feed: null` = no machine feed; check manually at `manual` frequency.
+sources:
+  - id: mdn-blog
+    name: MDN Blog
+    site: https://developer.mozilla.org/
+    feed: https://developer.mozilla.org/en-US/blog/rss.xml
+    categories: [A, B, C]
+    official: true
+    brief: true
+  - id: chrome-developers
+    name: Chrome for Developers blog
+    site: https://developer.chrome.com/blog/
+    feed: https://developer.chrome.com/static/blog/feed.xml
+    categories: [A]
+    official: true
+    brief: true
+  - id: web-dev
+    name: web.dev blog
+    site: https://web.dev/blog/
+    feed: https://web.dev/static/blog/feed.xml
+    categories: [A, H]
+    official: true
+    brief: true
+  - id: webkit
+    name: WebKit blog
+    site: https://webkit.org/blog/
+    feed: https://webkit.org/feed/
+    categories: [A]
+    official: true
+    brief: true
+  - id: csswg-drafts
+    name: CSS Working Group drafts
+    site: https://drafts.csswg.org/
+    feed: null
+    manual: monthly
+    categories: [B]
+    official: true
+    brief: true
+  - id: tc39-proposals
+    name: TC39 proposals (commits)
+    site: https://github.com/tc39/proposals
+    feed: https://github.com/tc39/proposals/commits/main.atom
+    categories: [C]
+    official: true
+    brief: true
+  - id: react-blog
+    name: React blog
+    site: https://react.dev/blog
+    feed: https://react.dev/rss.xml
+    categories: [D]
+    official: true
+    brief: true
+  - id: typescript-blog
+    name: TypeScript blog
+    site: https://devblogs.microsoft.com/typescript/
+    feed: https://devblogs.microsoft.com/typescript/feed/
+    categories: [E]
+    official: true
+    brief: true
+  - id: vite-blog
+    name: Vite blog
+    site: https://vite.dev/blog/
+    feed: https://vite.dev/blog.rss
+    categories: [E]
+    official: true
+    brief: true
+  - id: tailwind-blog
+    name: Tailwind CSS blog
+    site: https://tailwindcss.com/blog
+    feed: https://tailwindcss.com/feeds/feed.xml
+    categories: [D, B]
+    official: true
+    brief: true
+  - id: w3c-wai
+    name: W3C WAI news
+    site: https://www.w3.org/WAI/news/
+    feed: https://www.w3.org/WAI/feed.xml
+    categories: [G]
+    official: true
+    brief: true
+  - id: frontend-focus
+    name: Frontend Focus (newsletter)
+    site: https://frontendfoc.us/
+    feed: https://frontendfoc.us/rss
+    categories: [A, B, G]
+    official: false
+    brief: true
+  - id: javascript-weekly
+    name: JavaScript Weekly (newsletter)
+    site: https://javascriptweekly.com/
+    feed: https://javascriptweekly.com/rss
+    categories: [C, D]
+    official: false
+    brief: true
+  - id: css-weekly
+    name: CSS Weekly (newsletter)
+    site: https://css-weekly.com/
+    feed: https://css-weekly.com/feed/
+    categories: [B]
+    official: false
+    brief: true
+  - id: this-week-in-react
+    name: This Week in React (newsletter)
+    site: https://thisweekinreact.com/
+    feed: https://thisweekinreact.com/newsletter/rss.xml
+    categories: [D]
+    official: false
+    brief: true
+  - id: github-trending
+    name: GitHub Trending
+    site: https://github.com/trending
+    feed: null
+    manual: weekly
+    categories: [J]
+    official: false
+    brief: true
+  - id: state-of-js
+    name: State of JS
+    site: https://stateofjs.com/
+    feed: null
+    manual: on release (annual)
+    categories: [J]
+    official: false
+    brief: true
+  - id: state-of-css
+    name: State of CSS
+    site: https://stateofcss.com/
+    feed: null
+    manual: on release (annual)
+    categories: [J]
+    official: false
+    brief: true
+  # ---- Approved extras (owner decision O2, 2026-12-10) ----
+  - id: mozilla-hacks
+    name: Mozilla Hacks
+    site: https://hacks.mozilla.org/
+    feed: https://hacks.mozilla.org/feed/
+    categories: [A]
+    official: true
+    brief: false
+  - id: nodejs-blog
+    name: Node.js blog
+    site: https://nodejs.org/en/blog
+    feed: https://nodejs.org/en/feed/blog.xml
+    categories: [C, E]
+    official: true
+    brief: false
+  - id: nextjs-blog
+    name: Next.js blog
+    site: https://nextjs.org/blog
+    feed: https://nextjs.org/feed.xml
+    categories: [D]
+    official: true
+    brief: false
+  - id: github-changelog
+    name: GitHub Changelog
+    site: https://github.blog/changelog/
+    feed: https://github.blog/changelog/feed/
+    categories: [E, I]
+    official: true
+    brief: false
+  - id: w3c-news
+    name: W3C news
+    site: https://www.w3.org/news/
+    feed: https://www.w3.org/blog/news/feed/
+    categories: [G, A]
+    official: true
+    brief: false

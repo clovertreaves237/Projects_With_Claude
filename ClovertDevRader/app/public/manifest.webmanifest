@@ -1,0 +1,15 @@
+{
+  "name": "Clovert Dev Radar",
+  "short_name": "Clovert",
+  "description": "CLOVERT REAVES: learning, engineering and publishing system. Understand the technology. Challenge the output. Engineer the experience.",
+  "start_url": "./#/dashboard",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0A1438",
+  "theme_color": "#1E3A8A",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

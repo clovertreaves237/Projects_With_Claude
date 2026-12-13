@@ -1,0 +1,11 @@
+node_modules/
+app/dist/
+app/public/data/
+records/.obsidian/workspace*.json
+records/.obsidian/cache
+.DS_Store
+audit/
+
+# Local leftovers and temporary scripts
+.ls-tmp-*
+scripts/_*tmp*

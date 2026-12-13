@@ -1,0 +1,48 @@
+{
+  "name": "clovert-dev-radar",
+  "private": true,
+  "version": "0.1.0",
+  "description": "CLOVERT REAVES learning, engineering and publishing system: records, Radar and dashboard",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "validate": "node scripts/validate.mjs",
+    "validate:warn": "node scripts/validate.mjs --warn",
+    "feeds": "node scripts/fetch-feeds.mjs",
+    "triage": "node scripts/triage.mjs",
+    "data": "node scripts/build-data.mjs",
+    "predev": "node scripts/build-data.mjs --warn",
+    "dev": "vite --config app/vite.config.js",
+    "prebuild": "node scripts/build-data.mjs",
+    "build": "vite build --config app/vite.config.js",
+    "preview": "vite preview --config app/vite.config.js",
+    "audit:ui": "node scripts/audit-ui.mjs",
+    "brand": "node scripts/build-brand.mjs",
+    "thumbs": "node scripts/build-thumbnails.mjs",
+    "test": "node --test scripts/tests/",
+    "icons": "node scripts/fetch-icons.mjs",
+    "card": "node scripts/build-card.mjs",
+    "push": "node scripts/push-github.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/bricolage-grotesque": "^5.3.1",
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
+    "@fontsource-variable/public-sans": "^5.3.1",
+    "fast-xml-parser": "^5.12.1",
+    "gray-matter": "^4.0.3",
+    "js-yaml": "^5.6.0",
+    "marked": "^18.4.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@vitejs/plugin-react": "^6.3.1",
+    "axe-core": "^4.14.1",
+    "puppeteer-core": "^26.1.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.4.2"
+  }
+}

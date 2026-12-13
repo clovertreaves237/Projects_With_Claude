@@ -1,0 +1,1460 @@
+{
+  "updated": "2026-12-10T10:49:36.910Z",
+  "keepDays": 60,
+  "sources": {
+    "web-dev": {
+      "ok": true,
+      "items": 10,
+      "new": 0,
+      "at": "2026-12-10T10:49:32.943Z"
+    },
+    "mdn-blog": {
+      "ok": true,
+      "items": 71,
+      "new": 0,
+      "at": "2026-12-10T10:49:32.984Z"
+    },
+    "chrome-developers": {
+      "ok": true,
+      "items": 10,
+      "new": 0,
+      "at": "2026-12-10T10:49:33.225Z"
+    },
+    "react-blog": {
+      "ok": true,
+      "items": 24,
+      "new": 0,
+      "at": "2026-12-10T10:49:33.422Z"
+    },
+    "tc39-proposals": {
+      "ok": true,
+      "items": 20,
+      "new": 0,
+      "at": "2026-12-10T10:49:33.750Z"
+    },
+    "webkit": {
+      "ok": true,
+      "items": 10,
+      "new": 0,
+      "at": "2026-12-10T10:49:34.351Z"
+    },
+    "typescript-blog": {
+      "ok": true,
+      "items": 10,
+      "new": 0,
+      "at": "2026-12-10T10:49:34.379Z"
+    },
+    "vite-blog": {
+      "ok": true,
+      "items": 13,
+      "new": 0,
+      "at": "2026-12-10T10:49:34.384Z"
+    },
+    "tailwind-blog": {
+      "ok": true,
+      "items": 63,
+      "new": 0,
+      "at": "2026-12-10T10:49:34.443Z"
+    },
+    "frontend-focus": {
+      "ok": true,
+      "items": 4,
+      "new": 0,
+      "at": "2026-12-10T10:49:34.941Z"
+    },
+    "w3c-wai": {
+      "ok": true,
+      "items": 10,
+      "new": 0,
+      "at": "2026-12-10T10:49:34.959Z"
+    },
+    "javascript-weekly": {
+      "ok": true,
+      "items": 4,
+      "new": 0,
+      "at": "2026-12-10T10:49:34.973Z"
+    },
+    "this-week-in-react": {
+      "ok": true,
+      "items": 5,
+      "new": 0,
+      "at": "2026-12-10T10:49:35.553Z"
+    },
+    "nodejs-blog": {
+      "ok": true,
+      "items": 1083,
+      "new": 0,
+      "at": "2026-12-10T10:49:35.739Z"
+    },
+    "mozilla-hacks": {
+      "ok": true,
+      "items": 20,
+      "new": 0,
+      "at": "2026-12-10T10:49:36.158Z"
+    },
+    "nextjs-blog": {
+      "ok": true,
+      "items": 92,
+      "new": 0,
+      "at": "2026-12-10T10:49:36.187Z"
+    },
+    "css-weekly": {
+      "ok": true,
+      "items": 24,
+      "new": 0,
+      "at": "2026-12-10T10:49:36.358Z"
+    },
+    "w3c-news": {
+      "ok": true,
+      "items": 25,
+      "new": 0,
+      "at": "2026-12-10T10:49:36.580Z"
+    },
+    "github-changelog": {
+      "ok": true,
+      "items": 10,
+      "new": 0,
+      "at": "2026-12-10T10:49:36.901Z"
+    }
+  },
+  "manual": [
+    {
+      "id": "csswg-drafts",
+      "name": "CSS Working Group drafts",
+      "site": "https://drafts.csswg.org/",
+      "frequency": "monthly",
+      "categories": [
+        "B"
+      ]
+    },
+    {
+      "id": "github-trending",
+      "name": "GitHub Trending",
+      "site": "https://github.com/trending",
+      "frequency": "weekly",
+      "categories": [
+        "J"
+      ]
+    },
+    {
+      "id": "state-of-js",
+      "name": "State of JS",
+      "site": "https://stateofjs.com/",
+      "frequency": "on release (annual)",
+      "categories": [
+        "J"
+      ]
+    },
+    {
+      "id": "state-of-css",
+      "name": "State of CSS",
+      "site": "https://stateofcss.com/",
+      "frequency": "on release (annual)",
+      "categories": [
+        "J"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "https://blog.github.com/changelog/2026-12-09-create-and-edit-word-excel-and-powerpoint-files-in-the-github-copilot-app/",
+      "title": "Work with Word, Excel and PowerPoint files in the GitHub Copilot app",
+      "link": "https://blog.github.com/changelog/2026-12-09-create-and-edit-word-excel-and-powerpoint-files-in-the-github-copilot-app/",
+      "date": "2026-12-10",
+      "summary": "Not all your work happens in code, and now you can work with Word, Excel, and PowerPoint files without leaving the GitHub Copilot app. Draft a product plan, build a release presentation, or analyze p… The post Work with Word, Excel and PowerPoint files in the GitHub Copilot app a",
+      "source": "github-changelog",
+      "sourceName": "GitHub Changelog",
+      "categories": [
+        "E",
+        "I"
+      ],
+      "official": true,
+      "state": "new"
+    },
+    {
+      "id": "https://www.w3.org/news/2026/first-public-working-draft-activitypub/",
+      "title": "First Public Working Draft: ActivityPub",
+      "link": "https://www.w3.org/news/2026/first-public-working-draft-activitypub/",
+      "date": "2026-12-10",
+      "summary": "The ActivityPub protocol is a decentralized social networking protocol based upon the Activity Streams 2.0 data format.",
+      "source": "w3c-news",
+      "sourceName": "W3C news",
+      "categories": [
+        "G",
+        "A"
+      ],
+      "official": true,
+      "state": "new"
+    },
+    {
+      "id": "https://www.w3.org/news/2026/w3c-gs1-workshop-report-e-commerce-for-humans-and-ai-agents/",
+      "title": "W3C/GS1 Workshop Report: E-commerce for Humans and AI Agents",
+      "link": "https://www.w3.org/news/2026/w3c-gs1-workshop-report-e-commerce-for-humans-and-ai-agents/",
+      "date": "2026-12-10",
+      "summary": "W3C is pleased to announce the report from the W3C/GS1 Workshop on E-commerce for Humans and AI Agents, held on 8–9 September 2026 in Zurich and online.",
+      "source": "w3c-news",
+      "sourceName": "W3C news",
+      "categories": [
+        "G",
+        "A"
+      ],
+      "official": true,
+      "state": "new"
+    },
+    {
+      "id": "https://frontendfoc.us/issues/770",
+      "title": "33 CSS and UI features Chrome shipped in 2026",
+      "link": "https://frontendfoc.us/issues/770",
+      "date": "2026-12-09",
+      "summary": "🚀 Frontend Focus #​770 — December 9, 2026 | Read on the web 🗓️ CSS Wrapped 2026 Chrome's annual look back at the year in CSS has landed , and it's a big one! Over 30 features have arrived and they're explained here across five categories. It's a great recap of new things gainin",
+      "source": "frontend-focus",
+      "sourceName": "Frontend Focus (newsletter)",
+      "categories": [
+        "A",
+        "B",
+        "G"
+      ],
+      "official": false,
+      "state": "new"
+    },
+    {
+      "id": "https://thisweekinreact.com/newsletter/309",
+      "title": "This Week In React #309: Motion, shadcn, Laravel, Web Components, Hook Form, Torph, CSS Hooks, Preact, React Aria | RN 0.89, NitroUI, Yoga, SwiftPM, RNW, Screens, Skia, Orbit | TypeScript, TC39, Hono, ArkType, ESLint",
+      "link": "https://thisweekinreact.com/newsletter/309",
+      "date": "2026-12-09",
+      "summary": "Hi everyone, Seb and Jan here 👋!",
+      "source": "this-week-in-react",
+      "sourceName": "This Week in React (newsletter)",
+      "categories": [
+        "D"
+      ],
+      "official": false,
+      "state": "new"
+    },
+    {
+      "id": "https://nodejs.org/en/blog/release/v27.0.0-alpha.0.3.0",
+      "title": "Node.js 27.0.0-alpha.0.3.0 (Alpha)",
+      "link": "https://nodejs.org/en/blog/release/v27.0.0-alpha.0.3.0",
+      "date": "2026-12-09",
+      "summary": "",
+      "source": "nodejs-blog",
+      "sourceName": "Node.js blog",
+      "categories": [
+        "C",
+        "E"
+      ],
+      "official": true,
+      "state": "new"
+    },
+    {
+      "id": "https://nodejs.org/en/blog/release/v26.15.0",
+      "title": "Node.js 26.15.0 (LTS)",
+      "link": "https://nodejs.org/en/blog/release/v26.15.0",
+      "date": "2026-12-09",
+      "summary": "",
+      "source": "nodejs-blog",
+      "sourceName": "Node.js blog",
+      "categories": [
+        "C",
+        "E"
+      ],
+      "official": true,
+      "state": "new"
+    },
+    {
+      "id": "https://nodejs.org/en/blog/release/v24.24.0",
+      "title": "Node.js 24.24.0 (LTS)",
+      "link": "https://nodejs.org/en/blog/release/v24.24.0",
+      "date": "2026-12-09",
+      "summary": "",
+      "source": "nodejs-blog",
+      "sourceName": "Node.js blog",
+      "categories": [
+        "C",
+        "E"
+      ],
+      "official": true,
+      "state": "new"
+    },
+    {
+      "id": "https://nodejs.org/en/blog/release/v22.24.0",
+      "title": "Node.js 22.24.0 (LTS)",
+      "link": "https://nodejs.org/en/blog/release/v22.24.0",
+      "date": "2026-12-09",
+      "summary": "",
+      "source": "nodejs-blog",
+      "sourceName": "Node.js blog",
+      "categories": [
+        "C",
+        "E"
+      ],
+      "official": true,
+      "state": "new"
+    },
+    {
+      "id": "https://nodejs.org/en/blog/vulnerability/december-2026-security-releases",
+      "title": "Wednesday, December 9, 2026 Security Releases",
+      "link": "https://nodejs.org/en/blog/vulnerability/december-2026-security-releases",
+      "date": "2026-12-09",
+      "summary": "",
+      "source": "nodejs-blog",
+      "sourceName": "Node.js blog",
+      "categories": [
+        "C",
+        "E"
+      ],
+      "official": true,
+      "state": "new"
+    },
+    {
+      "id": "https://blog.github.com/changelog/2026-12-09-filter-comments-by-severity-in-copilot-code-review-ga/",
+      "title": "Severity filters for GitHub Copilot code review",
+      "link": "https://blog.github.com/changelog/2026-12-09-filter-comments-by-severity-in-copilot-code-review-ga/",
+      "date": "2026-12-09",
+      "summary": "You can now choose which comment severities GitHub Copilot code review posts on your pull requests, using a new repository setting. The post Severity filters for GitHub Copilot code review appeared first on The GitHub Blog .",
+      "source": "github-changelog",
+      "sourceName": "GitHub Changelog",
+      "categories": [
+        "E",
+        "I"
+      ],
+      "official": true,
+      "state": "new"
+    },
+    {
+      "id": "https://javascriptweekly.com/issues/814",
+      "title": "Why ESLint isn't being rewritten in Rust",
+      "link": "https://javascriptweekly.com/issues/814",
+      "date": "2026-12-08",
+      "summary": "#​814 — December 8, 2026 Read on the Web JavaScript Weekly Why Not Rewrite ESLint in Rust? — As far back as 2021, people have written about Rust being used to 'replace' JavaScript tools , and ESLint's creator keeps getting asked why it hasn't followed suit. He explains that ESLin",
+      "source": "javascript-weekly",
+      "sourceName": "JavaScript Weekly (newsletter)",
+      "categories": [
+        "C",
+        "D"
+      ],
+      "official": false,
+      "state": "new"
+    },
+    {
+      "id": "https://blog.github.com/changelog/2026-12-08-dependabot-will-require-docker-v23-or-higher-ga/",
+      "title": "Dependabot self-hosted runners will require Docker 23+",
+      "link": "https://blog.github.com/changelog/2026-12-08-dependabot-will-require-docker-v23-or-higher-ga/",
+      "date": "2026-12-08",
+      "summary": "Starting February 1, 2027, Dependabot updates on self-hosted runners using Docker will require Docker Engine 23.0.0 or higher (released February 2023). If you manually pull Dependabot images for an a… The post Dependabot self-hosted runners will require Docker 23+ appeared first ",
+      "source": "github-changelog",
+      "sourceName": "GitHub Changelog",
+      "categories": [
+        "E",
+        "I"
+      ],
+      "official": true,
+      "state": "new"
+    },
+    {
+      "id": "https://blog.github.com/changelog/2026-12-08-dependabot-alerts-on-inactive-repos-on-github-com-move-to-cold-storage-ga/",
+      "title": "Dependabot alerts now pause on inactive repositories",
+      "link": "https://blog.github.com/changelog/2026-12-08-dependabot-alerts-on-inactive-repos-on-github-com-move-to-cold-storage-ga/",
+      "date": "2026-12-08",
+      "summary": "GitHub now turns off Dependabot alerts on most repositories with no activity in the past year. Their existing alerts are archived, not deleted, and you can restore them at any time. With vulnerabilit… The post Dependabot alerts now pause on inactive repositories appeared first on",
+      "source": "github-changelog",
+      "sourceName": "GitHub Changelog",
+      "categories": [
+        "E",
+        "I"
+      ],
+      "official": true,
+      "state": "new"
+    },
+    {
+      "id": "https://blog.github.com/changelog/2026-12-08-manage-custom-pattern-dry-runs-via-rest-api/",
+      "title": "Manage custom pattern dry runs via REST API",
+      "link": "https://blog.github.com/changelog/2026-12-08-manage-custom-pattern-dry-runs-via-rest-api/",
+      "date": "2026-12-08",
+      "summary": "You can now start, monitor, and request cancellation of secret scanning custom pattern dry runs with the REST API. The post Manage custom pattern dry runs via REST API appeared first on The GitHub Blog .",
+      "source": "github-changelog",
+      "sourceName": "GitHub Changelog",
+      "categories": [
+        "E",
+        "I"
+      ],
+      "official": true,
+      "state": "new"
+    },
+    {
+      "id": "https://blog.github.com/changelog/2026-12-08-secret-scanning-alerts-for-github-actions-workflow-logs/",
+      "title": "Secret scanning for GitHub Actions workflow logs is generally available",
+      "link": "https://blog.github.com/changelog/2026-12-08-secret-scanning-alerts-for-github-actions-workflow-logs/",
+      "date": "2026-12-08",
+      "summary": "Secret scanning alerts for GitHub Actions workflow logs are now generally available. They flag supported secrets exposed in workflow logs, in addition to the masking that Actions already applies. The post Secret scanning for GitHub Actions workflow logs is generally available app",
+      "source": "github-changelog",
+      "sourceName": "GitHub Changelog",
+      "categories": [
+        "E",
+        "I"
+      ],
+      "official": true,
+      "state": "new"
+    },
+    {
+      "id": "https://blog.github.com/changelog/2026-12-08-secret-scanning-adds-lightfield-cuts-google-false-positives-ga/",
+      "title": "New Lightfield detector, fewer Google false positives",
+      "link": "https://blog.github.com/changelog/2026-12-08-secret-scanning-adds-lightfield-cuts-google-false-positives-ga/",
+      "date": "2026-12-08",
+      "summary": "This update expands secret scanning's detection coverage: The post New Lightfield detector, fewer Google false positives appeared first on The GitHub Blog .",
+      "source": "github-changelog",
+      "sourceName": "GitHub Changelog",
+      "categories": [
+        "E",
+        "I"
+      ],
+      "official": true,
+      "state": "new"
+    },
+    {
+      "id": "https://blog.github.com/changelog/2026-12-07-github-copilot-in-visual-studio-november-update-2/",
+      "title": "GitHub Copilot in Visual Studio — November update",
+      "link": "https://blog.github.com/changelog/2026-12-07-github-copilot-in-visual-studio-november-update-2/",
+      "date": "2026-12-07",
+      "summary": "You can now customize GitHub Copilot in Visual Studio with more control over context, permissions, and tools in the November 2026 update. The post GitHub Copilot in Visual Studio — November update appeared first on The GitHub Blog .",
+      "source": "github-changelog",
+      "sourceName": "GitHub Changelog",
+      "categories": [
+        "E",
+        "I"
+      ],
+      "official": true,
+      "state": "new"
+    },
+    {
+      "id": "https://devblogs.microsoft.com/typescript/announcing-typescript-7-1-rc/",
+      "title": "Announcing TypeScript 7.1 RC",
+      "link": "https://devblogs.microsoft.com/typescript/announcing-typescript-7-1-rc/",
+      "date": "2026-12-04",
+      "summary": "Today we re excited to announce the Release Candidate (RC) of TypeScript 7.1! npm install -D typescript@rc Let s take a look at what s new in TypeScript 7.1! What s New Since the Beta? Since TypeScript 7.1 Beta, we ve shipped a number of additions, refinements, and performance im",
+      "source": "typescript-blog",
+      "sourceName": "TypeScript blog",
+      "categories": [
+        "E"
+      ],
+      "official": true,
+      "state": "new"
+    },
+    {
+      "id": "https://blog.github.com/changelog/2026-12-04-billing-contact-emails-need-verification/",
+      "title": "Billing contact email verification is now available",
+      "link": "https://blog.github.com/changelog/2026-12-04-billing-contact-emails-need-verification/",
+      "date": "2026-12-04",
+      "summary": "Billing email verification is now available as an additional guardrail for organizations and enterprise accounts. It helps confirm access to billing contact email addresses and gives admins visibilit… The post Billing contact email verification is now available appeared first on ",
+      "source": "github-changelog",
+      "sourceName": "GitHub Changelog",
+      "categories": [
+        "E",
+        "I"
+      ],
+      "official": true,
+      "state": "new"
+    },
+    {
+      "id": "https://blog.github.com/changelog/2026-12-04-require-expiring-user-tokens-for-new-github-apps-and-oauth-apps-ga-ga/",
+      "title": "New GitHub Apps and OAuth apps require expiring user tokens",
+      "link": "https://blog.github.com/changelog/2026-12-04-require-expiring-user-tokens-for-new-github-apps-and-oauth-apps-ga-ga/",
+      "date": "2026-12-04",
+      "summary": "Starting January 5, 2027, newly registered GitHub Apps and OAuth apps support only expiring user access tokens. Tokens issued before then aren't affected. The post New GitHub Apps and OAuth apps require expiring user tokens appeared first on The GitHub Blog .",
+      "source": "github-changelog",
+      "sourceName": "GitHub Changelog",
+      "categories": [
+        "E",
+        "I"
+      ],
+      "official": true,
+      "state": "new"
+    },
+    {
+      "id": "https://www.w3.org/news/2026/w3c-workshop-report-ai-and-society-mini-workshop/",
+      "title": "W3C Workshop Report: AI and Society Mini Workshop",
+      "link": "https://www.w3.org/news/2026/w3c-workshop-report-ai-and-society-mini-workshop/",
+      "date": "2026-12-04",
+      "summary": "W3C is pleased to announce the report from the AI and Society mini workshop, part of the mini workshop series at TPAC 2026, held in October in Dublin, Ireland.",
+      "source": "w3c-news",
+      "sourceName": "W3C news",
+      "categories": [
+        "G",
+        "A"
+      ],
+      "official": true,
+      "state": "new"
+    },
+    {
+      "id": "https://github.com/tc39/proposals/commit/442c38c9d02aafadd1e2cb43416c777427adf121",
+      "title": "Bitwise Counting to stage 2, per 2026.12.02 TC39",
+      "link": "https://github.com/tc39/proposals/commit/442c38c9d02aafadd1e2cb43416c777427adf121",
+      "date": "2026-12-02",
+      "summary": "Bitwise Counting to stage 2, per 2026.12.02 TC39",
+      "source": "tc39-proposals",
+      "sourceName": "TC39 proposals (commits)",
+      "categories": [
+        "C"
+      ],
+      "official": true,
+      "state": "new"
+    },
+    {
+      "id": "https://github.com/tc39/proposals/commit/6d51116df5e6f209ca4417bcc515732b62d245c8",
+      "title": "Bitwise Counting to stage 1, per 2026.12.02 TC39",
+      "link": "https://github.com/tc39/proposals/commit/6d51116df5e6f209ca4417bcc515732b62d245c8",
+      "date": "2026-12-02",
+      "summary": "Bitwise Counting to stage 1, per 2026.12.02 TC39",
+      "source": "tc39-proposals",
+      "sourceName": "TC39 proposals (commits)",
+      "categories": [
+        "C"
+      ],
+      "official": true,
+      "state": "new"
+    },
+    {
+      "id": "https://github.com/tc39/proposals/commit/0c5d5af93e5bca87f4fb930aa47fb781a3248368",
+      "title": "Intl Supported Time Zone Options to stage 1, per 2026.12.02 TC39",
+      "link": "https://github.com/tc39/proposals/commit/0c5d5af93e5bca87f4fb930aa47fb781a3248368",
+      "date": "2026-12-02",
+      "summary": "Intl Supported Time Zone Options to stage 1, per 2026.12.02 TC39",
+      "source": "tc39-proposals",
+      "sourceName": "TC39 proposals (commits)",
+      "categories": [
+        "C"
+      ],
+      "official": true,
+      "state": "new"
+    },
+    {
+      "id": "https://github.com/tc39/proposals/commit/7d256244b40468e61bfe01cec25e87e079ce5f1f",
+      "title": "Trim Specific Characters to stage 1, per 2026.12.02 TC39",
+      "link": "https://github.com/tc39/proposals/commit/7d256244b40468e61bfe01cec25e87e079ce5f1f",
+      "date": "2026-12-02",
+      "summary": "Trim Specific Characters to stage 1, per 2026.12.02 TC39",
+      "source": "tc39-proposals",
+      "sourceName": "TC39 proposals (commits)",
+      "categories": [
+        "C"
+      ],
+      "official": true,
+      "state": "new"
+    },
+    {
+      "id": "https://github.com/tc39/proposals/commit/3bc7dfb005ae9cc8e1159dd9b94b74bfd1373b80",
+      "title": "Iterator Transfer to stage 1, per 2026.12.01 TC39",
+      "link": "https://github.com/tc39/proposals/commit/3bc7dfb005ae9cc8e1159dd9b94b74bfd1373b80",
+      "date": "2026-12-02",
+      "summary": "Iterator Transfer to stage 1, per 2026.12.01 TC39",
+      "source": "tc39-proposals",
+      "sourceName": "TC39 proposals (commits)",
+      "categories": [
+        "C"
+      ],
+      "official": true,
+      "state": "new"
+    },
+    {
+      "id": "https://github.com/tc39/proposals/commit/49ef7f2e8de75b1936f1c6f333bc812419003f3e",
+      "title": "Fused Multiply-Add to stage 2.7, per 2026.12.01 TC39",
+      "link": "https://github.com/tc39/proposals/commit/49ef7f2e8de75b1936f1c6f333bc812419003f3e",
+      "date": "2026-12-02",
+      "summary": "Fused Multiply-Add to stage 2.7, per 2026.12.01 TC39",
+      "source": "tc39-proposals",
+      "sourceName": "TC39 proposals (commits)",
+      "categories": [
+        "C"
+      ],
+      "official": true,
+      "state": "new"
+    },
+    {
+      "id": "https://github.com/tc39/proposals/commit/210f1fabd0fe01c4ca3f115f6f6eac6e7ef97abb",
+      "title": "Import Text to stage 4, per 2026.12.01 TC39",
+      "link": "https://github.com/tc39/proposals/commit/210f1fabd0fe01c4ca3f115f6f6eac6e7ef97abb",
+      "date": "2026-12-02",
+      "summary": "Import Text to stage 4, per 2026.12.01 TC39",
+      "source": "tc39-proposals",
+      "sourceName": "TC39 proposals (commits)",
+      "categories": [
+        "C"
+      ],
+      "official": true,
+      "state": "new"
+    },
+    {
+      "id": "https://frontendfoc.us/issues/769",
+      "title": "Why do sites all look the same, and is AI making it worse?",
+      "link": "https://frontendfoc.us/issues/769",
+      "date": "2026-12-02",
+      "summary": "🚀 Frontend Focus #​769 — December 2, 2026 | Read on the web Creating Bevelled Corners with corner-shape — An informative look at the corner-shape property, already supported in Chromium browsers (and in Firefox 162 Nightly and Safari 27.3 beta), which can unlock some novel UI tr",
+      "source": "frontend-focus",
+      "sourceName": "Frontend Focus (newsletter)",
+      "categories": [
+        "A",
+        "B",
+        "G"
+      ],
+      "official": false,
+      "state": "new"
+    },
+    {
+      "id": "https://thisweekinreact.com/newsletter/308",
+      "title": "This Week In React #308: Next.js, Storybook, Security, RSC, INP, Hyper Elements, GTKX, RTK, Immer, Jotai | NitroUI, Expo Router, Fabric, RTL, DevTools, Zalando, Safe Areas, Metro, Agents | Effect, Vite, CSS, Node.js, tidy, Rolldown",
+      "link": "https://thisweekinreact.com/newsletter/308",
+      "date": "2026-12-02",
+      "summary": "Hi everyone, Seb and Jan here 👋!",
+      "source": "this-week-in-react",
+      "sourceName": "This Week in React (newsletter)",
+      "categories": [
+        "D"
+      ],
+      "official": false,
+      "state": "new"
+    },
+    {
+      "id": "https://nextjs.org/blog/native-languages-in-nextjs",
+      "title": "Native Languages in Next.js",
+      "link": "https://nextjs.org/blog/native-languages-in-nextjs",
+      "date": "2026-12-02",
+      "summary": "Next.js 16.5 introduces experimental Go support with route.go, alongside the first phase of rewriting the next start server in Go.",
+      "source": "nextjs-blog",
+      "sourceName": "Next.js blog",
+      "categories": [
+        "D"
+      ],
+      "official": true,
+      "state": "new"
+    },
+    {
+      "id": "https://nextjs.org/blog/next-16-5",
+      "title": "Next.js 16.5",
+      "link": "https://nextjs.org/blog/next-16-5",
+      "date": "2026-12-02",
+      "summary": "Next.js 16.5 brings faster Turbopack builds, cross-deployment caching, Go Route Handlers, and more.",
+      "source": "nextjs-blog",
+      "sourceName": "Next.js blog",
+      "categories": [
+        "D"
+      ],
+      "official": true,
+      "state": "new"
+    },
+    {
+      "id": "https://feedpress.me/link/24028/17555261/issue-641",
+      "title": "Issue #641",
+      "link": "https://feedpress.me/link/24028/17555261/issue-641",
+      "date": "2026-12-02",
+      "summary": "Learn how to use Style Queries as Conditional Modifiers, how to create stretchy selection indicators, how the CSS random() function works, and more.",
+      "source": "css-weekly",
+      "sourceName": "CSS Weekly (newsletter)",
+      "categories": [
+        "B"
+      ],
+      "official": false,
+      "state": "new"
+    },
+    {
+      "id": "https://javascriptweekly.com/issues/813",
+      "title": "A month with JavaScript off by default",
+      "link": "https://javascriptweekly.com/issues/813",
+      "date": "2026-12-01",
+      "summary": "#​813 — December 1, 2026 Read on the Web JavaScript Weekly Which JavaScript Table Library Should You Use? — Needing a table for his dataset service, Rufus spun up nine examples to weigh up his options (one as a plain table and eight using libraries like AG Grid and TanStack Table",
+      "source": "javascript-weekly",
+      "sourceName": "JavaScript Weekly (newsletter)",
+      "categories": [
+        "C",
+        "D"
+      ],
+      "official": false,
+      "state": "new"
+    },
+    {
+      "id": "https://nextjs.org/blog/upcoming-nextjs-security-release-december-2026",
+      "title": "Upcoming Next.js December Security Release",
+      "link": "https://nextjs.org/blog/upcoming-nextjs-security-release-december-2026",
+      "date": "2026-12-01",
+      "summary": "Next.js is preparing a scheduled December security release for December 15, 2026.",
+      "source": "nextjs-blog",
+      "sourceName": "Next.js blog",
+      "categories": [
+        "D"
+      ],
+      "official": true,
+      "state": "new"
+    },
+    {
+      "id": "https://nodejs.org/en/blog/release/v24.23.0",
+      "title": "Node.js 24.23.0 (LTS)",
+      "link": "https://nodejs.org/en/blog/release/v24.23.0",
+      "date": "2026-11-30",
+      "summary": "",
+      "source": "nodejs-blog",
+      "sourceName": "Node.js blog",
+      "categories": [
+        "C",
+        "E"
+      ],
+      "official": true,
+      "state": "new"
+    },
+    {
+      "id": "https://nodejs.org/en/blog/release/v26.14.0",
+      "title": "Node.js 26.14.0 (LTS)",
+      "link": "https://nodejs.org/en/blog/release/v26.14.0",
+      "date": "2026-11-30",
+      "summary": "",
+      "source": "nodejs-blog",
+      "sourceName": "Node.js blog",
+      "categories": [
+        "C",
+        "E"
+      ],
+      "official": true,
+      "state": "new"
+    },
+    {
+      "id": "https://vite.dev/blog/announcing-vite8-4",
+      "title": "Vite 8.4 is out!",
+      "link": "https://vite.dev/blog/announcing-vite8-4",
+      "date": "2026-11-26",
+      "summary": "",
+      "source": "vite-blog",
+      "sourceName": "Vite blog",
+      "categories": [
+        "E"
+      ],
+      "official": true,
+      "state": "new"
+    },
+    {
+      "id": "https://nodejs.org/en/blog/release/v27.0.0-alpha.0.2.0",
+      "title": "Node.js 27.0.0-alpha.0.2.0 (Alpha)",
+      "link": "https://nodejs.org/en/blog/release/v27.0.0-alpha.0.2.0",
+      "date": "2026-11-26",
+      "summary": "",
+      "source": "nodejs-blog",
+      "sourceName": "Node.js blog",
+      "categories": [
+        "C",
+        "E"
+      ],
+      "official": true,
+      "state": "new"
+    },
+    {
+      "id": "https://frontendfoc.us/issues/768",
+      "title": "The things you can now do directly in the browser",
+      "link": "https://frontendfoc.us/issues/768",
+      "date": "2026-11-25",
+      "summary": "🚀 Frontend Focus #​768 — November 25, 2026 | Read on the web Things You Can Do With a Browser in 2027 — Luigi returns with a sequel to the popular browser-2020 list, highlighting some of the lesser-known things browsers can do today, including HTML-in-Canvas, the model element, ",
+      "source": "frontend-focus",
+      "sourceName": "Frontend Focus (newsletter)",
+      "categories": [
+        "A",
+        "B",
+        "G"
+      ],
+      "official": false,
+      "state": "new"
+    },
+    {
+      "id": "https://thisweekinreact.com/newsletter/307",
+      "title": "This Week In React #307: Security, React Router, Next.js, TanStack Query, RTL, RTK, Styled Components, Talata, Pierre | Reanimated, Worklets, Expo, Skia, WebGPU, Unistyles, Legend List | TC39, Node.js, Parcel, Firefox, webpack, Nudeps",
+      "link": "https://thisweekinreact.com/newsletter/307",
+      "date": "2026-11-25",
+      "summary": "Hi everyone, Seb and Jan here 👋\\!",
+      "source": "this-week-in-react",
+      "sourceName": "This Week in React (newsletter)",
+      "categories": [
+        "D"
+      ],
+      "official": false,
+      "state": "new"
+    },
+    {
+      "id": "https://javascriptweekly.com/issues/812",
+      "title": "Bundler-free npm imports in the browser",
+      "link": "https://javascriptweekly.com/issues/812",
+      "date": "2026-11-24",
+      "summary": "#​812 — November 24, 2026 Read on the Web JavaScript Weekly Nudeps: Bundler-Like Imports, None of the Baggage — What if you could npm install a package and import it by name in the browser without a bundler? Lea and Dmitry Sharabin's new tool makes this easier than ever using imp",
+      "source": "javascript-weekly",
+      "sourceName": "JavaScript Weekly (newsletter)",
+      "categories": [
+        "C",
+        "D"
+      ],
+      "official": false,
+      "state": "new"
+    },
+    {
+      "id": "https://www.w3.org/news/2026/first-public-working-draft-filter-effects-module-level-2/",
+      "title": "First Public Working Draft: Filter Effects Module Level 2",
+      "link": "https://www.w3.org/news/2026/first-public-working-draft-filter-effects-module-level-2/",
+      "date": "2026-11-24",
+      "summary": "Filter effects are a way of processing an element’s rendering before it is displayed in the document.",
+      "source": "w3c-news",
+      "sourceName": "W3C news",
+      "categories": [
+        "G",
+        "A"
+      ],
+      "official": true,
+      "state": "new"
+    },
+    {
+      "id": "https://www.w3.org/news/2026/first-public-working-draft-pointer-driven-animations-module-level-1/",
+      "title": "First Public Working Draft: Pointer-driven Animations Module Level 1",
+      "link": "https://www.w3.org/news/2026/first-public-working-draft-pointer-driven-animations-module-level-1/",
+      "date": "2026-11-24",
+      "summary": "This module defines CSS properties and an API for creating animations that are tied to the pointer position over a specified range.",
+      "source": "w3c-news",
+      "sourceName": "W3C news",
+      "categories": [
+        "G",
+        "A"
+      ],
+      "official": true,
+      "state": "new"
+    },
+    {
+      "id": "https://frontendfoc.us/issues/767",
+      "title": "What developers think of HTML right now",
+      "link": "https://frontendfoc.us/issues/767",
+      "date": "2026-11-18",
+      "summary": "🚀 Frontend Focus #​767 — November 18, 2026 | Read on the web 🗳️ The State of HTML 2026 Results The State of HTML 2026 results are now out covering what developers are using, loving and struggling with, plus how much they use AI . Declarative, element-based features are winners,",
+      "source": "frontend-focus",
+      "sourceName": "Frontend Focus (newsletter)",
+      "categories": [
+        "A",
+        "B",
+        "G"
+      ],
+      "official": false,
+      "state": "new"
+    },
+    {
+      "id": "https://webkit.org/blog/18646/global-privacy-control-gpc-webkit-api/",
+      "title": "Global Privacy Control (GPC) WebKit API",
+      "link": "https://webkit.org/blog/18646/global-privacy-control-gpc-webkit-api/",
+      "date": "2026-11-18",
+      "summary": "As of iOS, iPadOS, visionOS, and macOS 27, there is now a WebKit API to enable Global Privacy Control (GPC), an emerging web standard.",
+      "source": "webkit",
+      "sourceName": "WebKit blog",
+      "categories": [
+        "A"
+      ],
+      "official": true,
+      "state": "new"
+    },
+    {
+      "id": "https://webkit.org/blog/18652/release-notes-for-safari-technology-preview-257/",
+      "title": "Release Notes for Safari Technology Preview 257",
+      "link": "https://webkit.org/blog/18652/release-notes-for-safari-technology-preview-257/",
+      "date": "2026-11-18",
+      "summary": "Safari Technology Preview Release 257 is now available for download for macOS Golden Gate and macOS Tahoe.",
+      "source": "webkit",
+      "sourceName": "WebKit blog",
+      "categories": [
+        "A"
+      ],
+      "official": true,
+      "state": "new"
+    },
+    {
+      "id": "https://thisweekinreact.com/newsletter/306",
+      "title": "This Week In React #306: UI SDK, Fate, RSC, Next.js, Dragology, Helmet, React Flow, Virtualized, Anatomy | Expo Simulators, Exact, Bottom Sheet, Node-API, Graphite, Navigation, Nitro SQLite, Trading Charts | Solid, webpack, Node.js, Oxlint, npm, pnpm",
+      "link": "https://thisweekinreact.com/newsletter/306",
+      "date": "2026-11-18",
+      "summary": "Hi everyone, Seb and Jan here 👋\\!",
+      "source": "this-week-in-react",
+      "sourceName": "This Week in React (newsletter)",
+      "categories": [
+        "D"
+      ],
+      "official": false,
+      "state": "new"
+    },
+    {
+      "id": "https://javascriptweekly.com/issues/811",
+      "title": "The top 10 things AI gets wrong in web development",
+      "link": "https://javascriptweekly.com/issues/811",
+      "date": "2026-11-17",
+      "summary": "#​811 — November 17, 2026 Read on the Web JavaScript Weekly npkill 1.0: Not Just for node_modules Anymore — npx npkill has long offered a way to find and remove waste from node_modules folders. Its first release in two years now also hunts down caches and build outputs like .next",
+      "source": "javascript-weekly",
+      "sourceName": "JavaScript Weekly (newsletter)",
+      "categories": [
+        "C",
+        "D"
+      ],
+      "official": false,
+      "state": "new"
+    },
+    {
+      "id": "https://nextjs.org/blog/how-were-using-ai-to-make-nextjs-more-secure",
+      "title": "How we're using AI to make Next.js more secure",
+      "link": "https://nextjs.org/blog/how-were-using-ai-to-make-nextjs-more-secure",
+      "date": "2026-11-17",
+      "summary": "Why you're seeing more Next.js security advisories, and what we're doing about it.",
+      "source": "nextjs-blog",
+      "sourceName": "Next.js blog",
+      "categories": [
+        "D"
+      ],
+      "official": true,
+      "state": "new"
+    },
+    {
+      "id": "https://nodejs.org/en/blog/release/v27.0.0-alpha.0.1.1",
+      "title": "Node.js 27.0.0-alpha.0.1.1 (Alpha)",
+      "link": "https://nodejs.org/en/blog/release/v27.0.0-alpha.0.1.1",
+      "date": "2026-11-17",
+      "summary": "",
+      "source": "nodejs-blog",
+      "sourceName": "Node.js blog",
+      "categories": [
+        "C",
+        "E"
+      ],
+      "official": true,
+      "state": "new"
+    },
+    {
+      "id": "https://www.w3.org/news/2026/w3c-opens-technical-architecture-group-tag-election/",
+      "title": "W3C opens Technical Architecture Group (TAG) election",
+      "link": "https://www.w3.org/news/2026/w3c-opens-technical-architecture-group-tag-election/",
+      "date": "2026-11-17",
+      "summary": "The W3C Advisory Committee, having nominated nine individuals, is invited today to vote until 15 December 2026 to fill five seats in the W3C TAG election.",
+      "source": "w3c-news",
+      "sourceName": "W3C news",
+      "categories": [
+        "G",
+        "A"
+      ],
+      "official": true,
+      "state": "new"
+    },
+    {
+      "id": "https://webkit.org/blog/18621/introducing-spatial-css-a-developer-preview/",
+      "title": "Introducing spatial CSS: A developer preview",
+      "link": "https://webkit.org/blog/18621/introducing-spatial-css-a-developer-preview/",
+      "date": "2026-11-16",
+      "summary": "Safari on visionOS 27.3 comes with an important update: a limited feature preview of the proposed spatial CSS API, with an initial focus on working with 3D objects through the model element.",
+      "source": "webkit",
+      "sourceName": "WebKit blog",
+      "categories": [
+        "A"
+      ],
+      "official": true,
+      "state": "new"
+    },
+    {
+      "id": "https://webkit.org/blog/18608/safari-on-apple-homeview/",
+      "title": "Safari on Apple HomeView",
+      "link": "https://webkit.org/blog/18608/safari-on-apple-homeview/",
+      "date": "2026-11-13",
+      "summary": "It’s not every day our browser begins a life on a whole new platform.",
+      "source": "webkit",
+      "sourceName": "WebKit blog",
+      "categories": [
+        "A"
+      ],
+      "official": true,
+      "state": "new"
+    },
+    {
+      "id": "https://nodejs.org/en/blog/release/v27.0.0-alpha.0.1.0",
+      "title": "Node.js 27.0.0-alpha.0.1.0 (Alpha)",
+      "link": "https://nodejs.org/en/blog/release/v27.0.0-alpha.0.1.0",
+      "date": "2026-11-12",
+      "summary": "",
+      "source": "nodejs-blog",
+      "sourceName": "Node.js blog",
+      "categories": [
+        "C",
+        "E"
+      ],
+      "official": true,
+      "state": "new"
+    },
+    {
+      "id": "https://feedpress.me/link/24028/17523563/issue-640",
+      "title": "Issue #640",
+      "link": "https://feedpress.me/link/24028/17523563/issue-640",
+      "date": "2026-11-12",
+      "summary": "Learn how to create diagrams with CSS, how to detect element overlap using CSS anchor positioning & scroll-driven animations, what’s the best way to use icons in web UIs, and more.",
+      "source": "css-weekly",
+      "sourceName": "CSS Weekly (newsletter)",
+      "categories": [
+        "B"
+      ],
+      "official": false,
+      "state": "new"
+    },
+    {
+      "id": "https://thisweekinreact.com/newsletter/305",
+      "title": "This Week In React #305: X, Forms, e18e, Next.js, TanStack Start, Storybook, MobX, Zustand, XState | Exact, Discord, Shopify, Expo Modules, Audio API, Bottom Sheet, Keychain, Gesture Handler | Node.js, Safari, Rolldown, Playwright",
+      "link": "https://thisweekinreact.com/newsletter/305",
+      "date": "2026-11-11",
+      "summary": "Hi everyone, Seb and Jan here 👋\\!",
+      "source": "this-week-in-react",
+      "sourceName": "This Week in React (newsletter)",
+      "categories": [
+        "D"
+      ],
+      "official": false,
+      "state": "new"
+    },
+    {
+      "id": "https://nodejs.org/en/blog/release/v26.13.1",
+      "title": "Node.js 26.13.1 (LTS)",
+      "link": "https://nodejs.org/en/blog/release/v26.13.1",
+      "date": "2026-11-11",
+      "summary": "",
+      "source": "nodejs-blog",
+      "sourceName": "Node.js blog",
+      "categories": [
+        "C",
+        "E"
+      ],
+      "official": true,
+      "state": "new"
+    },
+    {
+      "id": "https://nodejs.org/en/blog/release/v24.22.3",
+      "title": "Node.js 24.22.3 (LTS)",
+      "link": "https://nodejs.org/en/blog/release/v24.22.3",
+      "date": "2026-11-11",
+      "summary": "",
+      "source": "nodejs-blog",
+      "sourceName": "Node.js blog",
+      "categories": [
+        "C",
+        "E"
+      ],
+      "official": true,
+      "state": "new"
+    },
+    {
+      "id": "https://nodejs.org/en/blog/release/v22.23.5",
+      "title": "Node.js 22.23.5 (LTS)",
+      "link": "https://nodejs.org/en/blog/release/v22.23.5",
+      "date": "2026-11-11",
+      "summary": "",
+      "source": "nodejs-blog",
+      "sourceName": "Node.js blog",
+      "categories": [
+        "C",
+        "E"
+      ],
+      "official": true,
+      "state": "new"
+    },
+    {
+      "id": "https://nodejs.org/en/blog/vulnerability/november-2026-security-releases",
+      "title": "Wednesday, November 11, 2026 Security Releases",
+      "link": "https://nodejs.org/en/blog/vulnerability/november-2026-security-releases",
+      "date": "2026-11-11",
+      "summary": "",
+      "source": "nodejs-blog",
+      "sourceName": "Node.js blog",
+      "categories": [
+        "C",
+        "E"
+      ],
+      "official": true,
+      "state": "new"
+    },
+    {
+      "id": "https://www.w3.org/WAI/news/2026-11-10/atag-blog/",
+      "title": "The multiplier effect: How authoring tools can transform web accessibility",
+      "link": "https://www.w3.org/WAI/news/2026-11-10/atag-blog/",
+      "date": "2026-11-10",
+      "summary": "In the W3C blog post The multiplier effect: How authoring tools can transform web accessibility, W3C WAI Director Shawn Lawton Henry covers how authoring tools can help make vast amounts of content more accessible with less effort.",
+      "source": "w3c-wai",
+      "sourceName": "W3C WAI news",
+      "categories": [
+        "G"
+      ],
+      "official": true,
+      "state": "new"
+    },
+    {
+      "id": "https://webkit.org/blog/18602/release-notes-for-safari-technology-preview-256/",
+      "title": "Release Notes for Safari Technology Preview 256",
+      "link": "https://webkit.org/blog/18602/release-notes-for-safari-technology-preview-256/",
+      "date": "2026-11-05",
+      "summary": "Safari Technology Preview Release 256 is now available for download for macOS Golden Gate and macOS Tahoe.",
+      "source": "webkit",
+      "sourceName": "WebKit blog",
+      "categories": [
+        "A"
+      ],
+      "official": true,
+      "state": "new"
+    },
+    {
+      "id": "https://nodejs.org/en/blog/announcements/notable-v8-changes-from-node-js-26-to-27-alpha",
+      "title": "Notable V8 changes from Node.js 26 to 27 (Alpha)",
+      "link": "https://nodejs.org/en/blog/announcements/notable-v8-changes-from-node-js-26-to-27-alpha",
+      "date": "2026-11-05",
+      "summary": "",
+      "source": "nodejs-blog",
+      "sourceName": "Node.js blog",
+      "categories": [
+        "C",
+        "E"
+      ],
+      "official": true,
+      "state": "new"
+    },
+    {
+      "id": "https://webkit.org/blog/18541/introducing-adaptive-dark-mode/",
+      "title": "Introducing Adaptive Dark Mode",
+      "link": "https://webkit.org/blog/18541/introducing-adaptive-dark-mode/",
+      "date": "2026-11-03",
+      "summary": "We’re excited to announce Adaptive Dark Mode in Safari 27.3 beta.",
+      "source": "webkit",
+      "sourceName": "WebKit blog",
+      "categories": [
+        "A"
+      ],
+      "official": true,
+      "state": "new"
+    },
+    {
+      "id": "https://nextjs.org/blog/november-2026-security-release",
+      "title": "November 2026 Security Release",
+      "link": "https://nextjs.org/blog/november-2026-security-release",
+      "date": "2026-11-03",
+      "summary": "The November 2026 security release for Next.js is now available",
+      "source": "nextjs-blog",
+      "sourceName": "Next.js blog",
+      "categories": [
+        "D"
+      ],
+      "official": true,
+      "state": "new"
+    },
+    {
+      "id": "https://nodejs.org/en/blog/release/v27.0.0-alpha.0.0.0",
+      "title": "Node.js 27.0.0-alpha.0.0.0 (Alpha)",
+      "link": "https://nodejs.org/en/blog/release/v27.0.0-alpha.0.0.0",
+      "date": "2026-10-29",
+      "summary": "",
+      "source": "nodejs-blog",
+      "sourceName": "Node.js blog",
+      "categories": [
+        "C",
+        "E"
+      ],
+      "official": true,
+      "state": "new"
+    },
+    {
+      "id": "https://nextjs.org/blog/ship-less-javascript-with-ai",
+      "title": "Ship less JavaScript in Next.js with your AI agent",
+      "link": "https://nextjs.org/blog/ship-less-javascript-with-ai",
+      "date": "2026-10-28",
+      "summary": "Optimize your Next.js app's bundles with the next-bundle-optimizer agent skill, or explore them yourself with new Bundle Analyzer tools.",
+      "source": "nextjs-blog",
+      "sourceName": "Next.js blog",
+      "categories": [
+        "D"
+      ],
+      "official": true,
+      "state": "new"
+    },
+    {
+      "id": "https://nodejs.org/en/blog/release/v24.22.2",
+      "title": "Node.js 24.22.2 (LTS)",
+      "link": "https://nodejs.org/en/blog/release/v24.22.2",
+      "date": "2026-10-28",
+      "summary": "",
+      "source": "nodejs-blog",
+      "sourceName": "Node.js blog",
+      "categories": [
+        "C",
+        "E"
+      ],
+      "official": true,
+      "state": "new"
+    },
+    {
+      "id": "https://nodejs.org/en/blog/release/v26.13.0",
+      "title": "Node.js 26.13.0 (LTS)",
+      "link": "https://nodejs.org/en/blog/release/v26.13.0",
+      "date": "2026-10-28",
+      "summary": "",
+      "source": "nodejs-blog",
+      "sourceName": "Node.js blog",
+      "categories": [
+        "C",
+        "E"
+      ],
+      "official": true,
+      "state": "new"
+    },
+    {
+      "id": "https://nextjs.org/blog/upcoming-nextjs-security-release-november-2026",
+      "title": "Upcoming Next.js November Security Release",
+      "link": "https://nextjs.org/blog/upcoming-nextjs-security-release-november-2026",
+      "date": "2026-10-27",
+      "summary": "Next.js is preparing a scheduled November security release for November 3, 2026.",
+      "source": "nextjs-blog",
+      "sourceName": "Next.js blog",
+      "categories": [
+        "D"
+      ],
+      "official": true,
+      "state": "new"
+    },
+    {
+      "id": "https://webkit.org/blog/18515/webkit-features-for-safari-27-2/",
+      "title": "WebKit Features for Safari 27.2",
+      "link": "https://webkit.org/blog/18515/webkit-features-for-safari-27-2/",
+      "date": "2026-10-26",
+      "summary": "Safari 27.2 is here, refining Customizable Select, renaming a Grid Lanes property, and delivering 20 bug fixes across accessibility, media, CSS, and more.",
+      "source": "webkit",
+      "sourceName": "WebKit blog",
+      "categories": [
+        "A"
+      ],
+      "official": true,
+      "state": "new"
+    },
+    {
+      "id": "https://webkit.org/blog/18486/webkit-features-for-safari-27-1/",
+      "title": "WebKit Features for Safari 27.1",
+      "link": "https://webkit.org/blog/18486/webkit-features-for-safari-27-1/",
+      "date": "2026-10-23",
+      "summary": "Today iPhone Duo arrives, and with it, Safari 27.1.",
+      "source": "webkit",
+      "sourceName": "WebKit blog",
+      "categories": [
+        "A"
+      ],
+      "official": true,
+      "state": "new"
+    },
+    {
+      "id": "https://webkit.org/blog/18482/release-notes-for-safari-technology-preview-255/",
+      "title": "Release Notes for Safari Technology Preview 255",
+      "link": "https://webkit.org/blog/18482/release-notes-for-safari-technology-preview-255/",
+      "date": "2026-10-22",
+      "summary": "Safari Technology Preview Release 255 is now available for download for macOS Golden Gate and macOS Tahoe.",
+      "source": "webkit",
+      "sourceName": "WebKit blog",
+      "categories": [
+        "A"
+      ],
+      "official": true,
+      "state": "new"
+    },
+    {
+      "id": "https://nodejs.org/en/blog/vulnerability/october-2026-security-releases",
+      "title": "Wednesday, October 21, 2026 Security Releases",
+      "link": "https://nodejs.org/en/blog/vulnerability/october-2026-security-releases",
+      "date": "2026-10-21",
+      "summary": "",
+      "source": "nodejs-blog",
+      "sourceName": "Node.js blog",
+      "categories": [
+        "C",
+        "E"
+      ],
+      "official": true,
+      "state": "new"
+    },
+    {
+      "id": "https://nodejs.org/en/blog/release/v26.12.1",
+      "title": "Node.js 26.12.1 (Current)",
+      "link": "https://nodejs.org/en/blog/release/v26.12.1",
+      "date": "2026-10-21",
+      "summary": "",
+      "source": "nodejs-blog",
+      "sourceName": "Node.js blog",
+      "categories": [
+        "C",
+        "E"
+      ],
+      "official": true,
+      "state": "new"
+    },
+    {
+      "id": "https://nodejs.org/en/blog/release/v24.22.1",
+      "title": "Node.js 24.22.1 (LTS)",
+      "link": "https://nodejs.org/en/blog/release/v24.22.1",
+      "date": "2026-10-21",
+      "summary": "",
+      "source": "nodejs-blog",
+      "sourceName": "Node.js blog",
+      "categories": [
+        "C",
+        "E"
+      ],
+      "official": true,
+      "state": "new"
+    },
+    {
+      "id": "https://nodejs.org/en/blog/release/v22.23.4",
+      "title": "Node.js 22.23.4 (LTS)",
+      "link": "https://nodejs.org/en/blog/release/v22.23.4",
+      "date": "2026-10-21",
+      "summary": "",
+      "source": "nodejs-blog",
+      "sourceName": "Node.js blog",
+      "categories": [
+        "C",
+        "E"
+      ],
+      "official": true,
+      "state": "new"
+    },
+    {
+      "id": "https://www.w3.org/news/2026/w3c-and-the-state-of-the-web-in-the-ai-era/",
+      "title": "W3C and the State of the Web in the AI Era",
+      "link": "https://www.w3.org/news/2026/w3c-and-the-state-of-the-web-in-the-ai-era/",
+      "date": "2026-10-21",
+      "summary": "This W3C paper from the Strategy Team is intended to foster discussion in the technical community at TPAC — the most important W3C community event of the year — about how the W3C technical agenda for the web needs to evolve based on the rise of AI agents. It is part of building a",
+      "source": "w3c-news",
+      "sourceName": "W3C news",
+      "categories": [
+        "G",
+        "A"
+      ],
+      "official": true,
+      "state": "new"
+    },
+    {
+      "id": "https://devblogs.microsoft.com/typescript/announcing-typescript-7-1-beta/",
+      "title": "Announcing TypeScript 7.1 Beta",
+      "link": "https://devblogs.microsoft.com/typescript/announcing-typescript-7-1-beta/",
+      "date": "2026-10-20",
+      "summary": "Today we re excited to announce the beta release of TypeScript 7.1! npm install -D typescript@beta Let s take a look at what s new in TypeScript 7.1! Support for Import Attributes in Ambient Modules Import attributes are metadata that are attached to import statements. Typically,",
+      "source": "typescript-blog",
+      "sourceName": "TypeScript blog",
+      "categories": [
+        "E"
+      ],
+      "official": true,
+      "state": "new"
+    },
+    {
+      "id": "https://www.w3.org/news/2026/first-public-working-draft-animation-triggers/",
+      "title": "First Public Working Draft: Animation Triggers",
+      "link": "https://www.w3.org/news/2026/first-public-working-draft-animation-triggers/",
+      "date": "2026-10-20",
+      "summary": "Defines CSS properties and an API for creating mechanisms that affect animation playback, based on DOM events resulting from user interaction, or on entry/exit of ranges on animation timelines.",
+      "source": "w3c-news",
+      "sourceName": "W3C news",
+      "categories": [
+        "G",
+        "A"
+      ],
+      "official": true,
+      "state": "new"
+    },
+    {
+      "id": "https://webkit.org/blog/18438/blocking-identity-resolution-infrastructure/",
+      "title": "Blocking Identity Resolution Infrastructure",
+      "link": "https://webkit.org/blog/18438/blocking-identity-resolution-infrastructure/",
+      "date": "2026-10-19",
+      "summary": "Apple and WebKit have shipped protections against web tracking for a long time.",
+      "source": "webkit",
+      "sourceName": "WebKit blog",
+      "categories": [
+        "A"
+      ],
+      "official": true,
+      "state": "new"
+    },
+    {
+      "id": "https://nextjs.org/blog/improving-navigation-experience-in-v0-with-nextjs-16-4",
+      "title": "Improving navigation experience in v0 with Next.js 16.4",
+      "link": "https://nextjs.org/blog/improving-navigation-experience-in-v0-with-nextjs-16-4",
+      "date": "2026-10-16",
+      "summary": "How we used Partial Prefetching and a coding agent to improve navigation across v0 with Next.js 16.4.",
+      "source": "nextjs-blog",
+      "sourceName": "Next.js blog",
+      "categories": [
+        "D"
+      ],
+      "official": true,
+      "state": "new"
+    },
+    {
+      "id": "https://github.com/tc39/proposals/commit/c688b97e056142da3c05a9b7552f14cc77d0ff94",
+      "title": "more proposal data updates",
+      "link": "https://github.com/tc39/proposals/commit/c688b97e056142da3c05a9b7552f14cc77d0ff94",
+      "date": "2026-10-14",
+      "summary": "more proposal data updates",
+      "source": "tc39-proposals",
+      "sourceName": "TC39 proposals (commits)",
+      "categories": [
+        "C"
+      ],
+      "official": true,
+      "state": "new"
+    },
+    {
+      "id": "https://github.com/tc39/proposals/commit/07002d4d999558b9c7326f98e5134e0222b13808",
+      "title": "more proposal data updates",
+      "link": "https://github.com/tc39/proposals/commit/07002d4d999558b9c7326f98e5134e0222b13808",
+      "date": "2026-10-14",
+      "summary": "more proposal data updates",
+      "source": "tc39-proposals",
+      "sourceName": "TC39 proposals (commits)",
+      "categories": [
+        "C"
+      ],
+      "official": true,
+      "state": "new"
+    },
+    {
+      "id": "https://nextjs.org/blog/nextjs-security-update-october-14-2026",
+      "title": "Next.js Security Update for Upstream Vulnerabilities",
+      "link": "https://nextjs.org/blog/nextjs-security-update-october-14-2026",
+      "date": "2026-10-14",
+      "summary": "The October 14, 2026 out-of-band security update for Next.js is now available",
+      "source": "nextjs-blog",
+      "sourceName": "Next.js blog",
+      "categories": [
+        "D"
+      ],
+      "official": true,
+      "state": "new"
+    },
+    {
+      "id": "https://nodejs.org/en/blog/release/v24.22.0",
+      "title": "Node.js 24.22.0 (LTS)",
+      "link": "https://nodejs.org/en/blog/release/v24.22.0",
+      "date": "2026-10-14",
+      "summary": "",
+      "source": "nodejs-blog",
+      "sourceName": "Node.js blog",
+      "categories": [
+        "C",
+        "E"
+      ],
+      "official": true,
+      "state": "new"
+    },
+    {
+      "id": "https://nodejs.org/en/blog/release/v26.12.0",
+      "title": "Node.js 26.12.0 (Current)",
+      "link": "https://nodejs.org/en/blog/release/v26.12.0",
+      "date": "2026-10-14",
+      "summary": "",
+      "source": "nodejs-blog",
+      "sourceName": "Node.js blog",
+      "categories": [
+        "C",
+        "E"
+      ],
+      "official": true,
+      "state": "new"
+    }
+  ]
+}
