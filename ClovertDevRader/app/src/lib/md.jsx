@@ -1,9 +1,10 @@
 import { marked } from 'marked';
-import { createContext, useContext, useMemo } from 'react';
+import { useContext, useMemo } from 'react';
+import { SlugContext } from './slugs.js';
 
 // Record bodies come from the owner's own repo (records/, docs/), so rendering their Markdown as HTML is safe here.
 // Obsidian [[wikilinks]] become in-app links when the slug is a known record.
-export const SlugContext = createContext(new Map());
+export { SlugContext };
 
 const ROUTE_OF = { topic: 'topics', resource: 'resources', creator: 'creators', video: 'pipeline', gap: 'gaps', experiment: 'projects', update: 'evaluations', assessment: 'assessments' };
 

@@ -90,7 +90,7 @@ export default function Assessments({ records, param, reload }) {
           empty="Your level history draws itself here after the first assessment." />
       </section>
 
-      <div className="mt-6 grid gap-5 lg:grid-cols-[1fr_22rem]">
+      <div className="mt-6 grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <section aria-label="Assessment log">
           <h2 className="mb-3 font-display text-[1.125rem] font-[650] tracking-tight text-ink">Assessment log</h2>
           {all.length ? (
@@ -100,7 +100,7 @@ export default function Assessments({ records, param, reload }) {
                 return (
                   <li key={a.slug} className="rounded-2xl border border-line bg-white p-5 shadow-card">
                     <div className="flex flex-wrap items-baseline justify-between gap-2">
-                      <p className="font-display text-lg font-[650]"><a href={`#/topics/${a.topic}`} className="hover:text-navy">{t?.name ?? a.topic}</a> <span className="text-navy">→ L{a.level_claimed} {V.level_names[a.level_claimed]}</span></p>
+                      <p className="min-w-0 font-display text-lg font-[650] [overflow-wrap:anywhere]"><a href={`#/topics/${a.topic}`} className="hover:text-navy">{t?.name ?? a.topic}</a> <span className="text-navy">→ L{a.level_claimed} {V.level_names[a.level_claimed]}</span></p>
                       <p className="font-mono text-xs text-faint">{fmtDate(a.date)}</p>
                     </div>
                     <ul className="mt-3 space-y-1.5 text-sm">

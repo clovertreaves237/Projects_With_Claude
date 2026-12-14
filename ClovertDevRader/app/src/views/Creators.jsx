@@ -21,7 +21,7 @@ export default function Creators({ records }) {
         <Chips labelText="Domain" options={['all', ...V.domain]} value={dom} onChange={setDom} render={(d) => (d === 'all' ? 'All domains' : d)} counts={Object.fromEntries([['all', all.length], ...V.domain.map((d) => [d, all.filter((c) => (c.domains ?? []).includes(d)).length])])} /></div>
 
       {list.length ? (
-        <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {list.map((c) => (
             <li key={c.slug} className="flex flex-col rounded-2xl border border-line bg-white p-5 shadow-card">
               <div className="flex items-center gap-4">

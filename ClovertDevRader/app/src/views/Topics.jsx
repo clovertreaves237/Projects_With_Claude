@@ -50,7 +50,7 @@ export default function Topics({ records, param, reload }) {
           counts={Object.fromEntries([['all', all.filter((t) => cyc === 'all' || t.cycle === cyc).length], ...V.domain.map((d) => [d, all.filter((t) => t.domain === d && (cyc === 'all' || t.cycle === cyc)).length])])} />
       </div>
 
-      <div className="mb-6 grid gap-4 rounded-2xl border border-line bg-white p-5 shadow-card lg:grid-cols-[1fr_auto] lg:items-center">
+      <div className="mb-6 grid grid-cols-1 gap-4 rounded-2xl border border-line bg-white p-5 shadow-card lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
         <div className="min-w-0">
           <p className="text-sm">{cyc === 'all' ? <span className="font-semibold">All cycles</span> : <><span className="label-mono mr-2 text-navy">Cycle {cyc}</span><span className="font-semibold">{theme}</span></>}</p>
           <StatusBar topics={topics} statuses={V.status} />
@@ -166,10 +166,10 @@ function TopicDetail({ t, records, reload }) {
   return (
     <>
       <a href="#/topics" className="text-sm font-medium text-navy hover:underline">← Topic tracker</a>
-      <header className="page-band grid-paper relative mb-8 mt-3 grid gap-6 overflow-hidden rounded-3xl bg-abyss px-6 py-7 text-paper shadow-lift md:px-8 lg:grid-cols-[1fr_auto] lg:items-end">
+      <header className="page-band grid-paper relative mb-8 mt-3 grid grid-cols-1 gap-6 overflow-hidden rounded-3xl bg-abyss px-6 py-7 text-paper shadow-lift md:px-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
         <div>
           <p className="label-mono flex items-center gap-2 text-navy"><span aria-hidden="true" className="h-1.5 w-1.5 rotate-45 bg-electric" />{t.domain} · {V.domain_names[t.domain]}{t.stage ? ` · ${t.stage}` : ''}{t.cycle ? ` · cycle ${t.cycle}` : ''}</p>
-          <h1 className="mt-2 font-display text-[2.5rem] font-[650] leading-[1.02] tracking-[-0.025em] sm:text-[3.25rem]">{t.name}</h1>
+          <h1 className="mt-2 font-display text-[clamp(1.875rem,7vw,3.25rem)] font-[650] leading-[1.04] tracking-[-0.025em]">{t.name}</h1>
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <Badge tone={STATUS_TONE[t.status]} dot>{label(t.status)}</Badge>
             <LevelMeter current={t.level_current} target={t.level_target} names={V.level_names} dark />
@@ -186,7 +186,7 @@ function TopicDetail({ t, records, reload }) {
         </div>
       </header>
 
-      <div className="grid gap-5 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
         <Panel title="Practise" className="lg:col-span-2">
           <dl className="space-y-5">
             <Field name="Exercise">{t.exercise}</Field>
@@ -254,7 +254,7 @@ function TopicDetail({ t, records, reload }) {
 
         <Panel title="Video opportunities" className="lg:col-span-3">
           {videos.length ? (
-            <ul className="grid gap-3 sm:grid-cols-2">{videos.map((v) => {
+            <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">{videos.map((v) => {
               const unlocked = (t.level_current ?? 0) >= v.level_required;
               return (
                 <li key={v.slug} className="rounded-xl border border-line bg-paper p-4">

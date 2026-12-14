@@ -7,7 +7,16 @@
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
     <link rel="manifest" href="./manifest.webmanifest" />
-    <meta name="description" content="CLOVERT REAVES learning, engineering and publishing system." />
+    <!-- The data starts downloading with the script instead of after it runs. -->
+    <link rel="preload" href="./data/records.json" as="fetch" crossorigin="anonymous" />
+    <link rel="preload" href="./data/inbox.json" as="fetch" crossorigin="anonymous" />
+    <meta name="description" content="Clovert Dev Radar: a frontend engineering academy run in public. 99 topics across 8 domains, 10 two-week cycles, and every level backed by evidence." />
+    <!-- Share previews (Open Graph / Twitter). Add og:image with an absolute URL once the site has a public address. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Clovert Dev Radar" />
+    <meta property="og:title" content="Clovert Dev Radar · Understand. Challenge. Engineer." />
+    <meta property="og:description" content="A frontend engineering academy run in public: fundamentals first, AI as a collaborator, and every level backed by evidence." />
+    <meta name="twitter:card" content="summary" />
     <title>Clovert Dev Radar</title>
     <script>try { if (localStorage.getItem('clovert.theme') === 'dark') document.documentElement.classList.add('dark'); } catch (e) {}</script>
   </head>

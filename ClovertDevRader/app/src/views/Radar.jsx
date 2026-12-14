@@ -43,7 +43,7 @@ export default function Radar({ records, inbox, reload }) {
         News from official sources and newsletters, fetched by <code className="font-mono text-sm">npm run feeds</code>. Nothing here counts as fact until it's triaged with a maturity label. Experimental is not the same as established.
       </PageHeader>
 
-      <div className="grid gap-6 xl:grid-cols-[1fr_20rem]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
         <div>
           <div className="mb-4 space-y-3">
             <Chips labelText="Category" options={['all', ...V.category]} value={cat} onChange={setCat} counts={catCounts}
@@ -149,14 +149,14 @@ function KeepDialog({ item, records, writable, onClose, onDone }) {
         </fieldset>
         <fieldset>
           <legend className="text-sm font-medium">Maturity <span className="text-critical" aria-hidden="true">*</span> <span className="font-normal text-muted">· exactly one; experimental is not established</span></legend>
-          <div className="mt-1 grid gap-1.5 sm:grid-cols-2">{V.maturity.map((m, i) => (
+          <div className="mt-1 grid grid-cols-1 gap-1.5 sm:grid-cols-2">{V.maturity.map((m, i) => (
             <label key={m} className={`flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-sm ring-1 ring-inset ${f.maturity === m ? 'bg-navy text-paper ring-navy' : 'ring-line hover:ring-navy/30'}`}>
               <input type="radio" name="maturity" value={m} checked={f.maturity === m} onChange={set('maturity')} className="sr-only" />
               <span className={`font-mono text-xs ${f.maturity === m ? 'text-electric' : 'text-faint'}`}>{i + 1}</span>{V.maturity_names[m]}
             </label>
           ))}</div>
         </fieldset>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <label className="block text-sm font-medium">Category
             <select value={f.category} onChange={set('category')} className={field}>{V.category.map((c) => <option key={c} value={c}>{c} · {V.category_names[c]}</option>)}</select>
           </label>
@@ -176,7 +176,7 @@ function KeepDialog({ item, records, writable, onClose, onDone }) {
           </select>
         </label>
         {f.topics.length > 0 && <p className="-mt-3 flex flex-wrap gap-1.5">{f.topics.map((s) => <button key={s} type="button" onClick={() => setF((x) => ({ ...x, topics: x.topics.filter((t) => t !== s) }))} className="rounded-full bg-navy-50 px-2.5 py-0.5 text-xs font-medium text-navy">{(records.topic ?? []).find((t) => t.slug === s)?.name ?? s} ✕<span className="sr-only"> remove</span></button>)}</p>}
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <label className="block text-sm font-medium">Practical experiment<input value={f.experiment} onChange={set('experiment')} placeholder="optional" className={field} /></label>
           <label className="block text-sm font-medium">Content opportunity<input value={f.content_opportunity} onChange={set('content_opportunity')} placeholder="e.g. DEVELOPER INSIGHTS short" className={field} /></label>
         </div>

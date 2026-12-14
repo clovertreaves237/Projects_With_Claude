@@ -24,7 +24,7 @@ export default function Pipeline({ records }) {
 
       {!videos.length ? <Empty title="No video records yet" file="_templates/video.md">Create one from the template.</Empty> : (
         <>
-          <div className="mb-6 grid gap-4 rounded-2xl border border-line bg-white p-5 shadow-card lg:grid-cols-[1fr_auto] lg:items-center">
+          <div className="mb-6 grid grid-cols-1 gap-4 rounded-2xl border border-line bg-white p-5 shadow-card lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
             <ol className="grid grid-cols-3 gap-2 sm:grid-cols-6" aria-label="Videos per stage">
               {stages.map(([s, list], i) => (
                 <li key={s} className={`rounded-xl px-3 py-2 ${list.length ? 'bg-navy-50' : 'bg-paper'}`}>

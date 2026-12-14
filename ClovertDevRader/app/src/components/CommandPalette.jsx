@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { score, highlight } from '../lib/search.js';
 import { usePersisted } from '../lib/plan.js';
 import { host } from '../lib/format.js';
@@ -61,10 +61,12 @@ export default function CommandPalette({ open, onClose, index }) {
   const list = useRef(null);
 
   // A prefix like "t:" or ">" switches scope.
+  // Typing stays instant: scoring and the result list render from a deferred copy of the query.
+  const typed = useDeferredValue(raw);
   const { q, sc } = useMemo(() => {
-    const m = SCOPES.find(([, , p]) => p && raw.toLowerCase().startsWith(p));
-    return m ? { q: raw.slice(m[2].length).trimStart(), sc: m[0] } : { q: raw, sc: scope };
-  }, [raw, scope]);
+    const m = SCOPES.find(([, , p]) => p && typed.toLowerCase().startsWith(p));
+    return m ? { q: typed.slice(m[2].length).trimStart(), sc: m[0] } : { q: typed, sc: scope };
+  }, [typed, scope]);
 
   const inScope = (i) => sc === 'all' || i.kind === sc || kindOf(i.kind) === sc;
   const counts = useMemo(() => {
@@ -97,8 +99,11 @@ export default function CommandPalette({ open, onClose, index }) {
   const current = flat[sel];
 
   useEffect(() => { if (open) { setRaw(''); setScope('all'); setSel(0); setTimeout(() => input.current?.focus(), 0); } }, [open]);
-  useEffect(() => { setSel(0); }, [raw, scope]);
+  useEffect(() => { setSel(0); }, [q, sc]);
   useEffect(() => { list.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' }); }, [sel]);
+  const goRef = useRef(null);
+  const pick = useCallback((item) => goRef.current?.(item), []);
+  const showAll = useCallback(() => setScope('all'), []);
   if (!open) return null;
 
   const go = (item) => {
@@ -107,6 +112,7 @@ export default function CommandPalette({ open, onClose, index }) {
     if (item.external) window.open(item.href, '_blank', 'noreferrer'); else window.location.hash = item.href.slice(1);
     onClose();
   };
+  goRef.current = go;
   const cycleScope = (dir) => {
     const i = SCOPES.findIndex(([k]) => k === sc);
     setScope(SCOPES[(i + dir + SCOPES.length) % SCOPES.length][0]);
@@ -121,9 +127,8 @@ export default function CommandPalette({ open, onClose, index }) {
     else if (e.key === 'Backspace' && !raw && sc !== 'all') setScope('all');
   };
 
-  let n = -1;
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center bg-abyss/60 px-3 pt-[8vh] backdrop-blur-sm" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+    <div className="fixed inset-0 z-50 flex items-start justify-center bg-abyss/75 px-3 pt-[8vh]" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div role="dialog" aria-modal="true" aria-label="Search" className="flex max-h-[80vh] w-full max-w-4xl flex-col overflow-hidden rounded-3xl border border-white/10 bg-white shadow-lift animate-rise">
         {/* Search field */}
         <div className="bg-abyss px-4 pb-3 pt-4 text-paper sm:px-5">
@@ -147,39 +152,9 @@ export default function CommandPalette({ open, onClose, index }) {
           </div>
         </div>
 
-        <div className="grid min-h-0 grow md:grid-cols-[minmax(0,1fr)_17rem]">
+        <div className="grid grid-cols-1 min-h-0 grow md:grid-cols-[minmax(0,1fr)_17rem]">
           {/* Results */}
-          <ul id="palette-list" ref={list} role="listbox" aria-label="Results" className="min-h-0 overflow-y-auto p-2">
-            {flat.length ? groups.map(([g, l, total]) => (
-              <Fragment key={g}>
-                <li role="presentation" className="label-mono flex items-center justify-between px-3 pb-1 pt-3 text-faint first:pt-1">
-                  <span>{g}</span>{total > l.length && <span className="normal-case tracking-normal">{total - l.length} more · Tab to narrow</span>}
-                </li>
-                {l.map((r) => {
-                  const i = ++n;
-                  const on = i === sel;
-                  return (
-                    <li key={`${g}-${r.kind}-${r.href}-${i}`} id={`pal-${i}`} role="option" aria-selected={on}
-                      onMouseMove={() => setSel(i)} onClick={() => go(r)}
-                      className={`flex cursor-pointer items-center gap-3 rounded-xl px-3 py-2 ${on ? 'bg-navy text-paper' : 'text-ink'}`}>
-                      <span aria-hidden="true" className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg text-sm ${on ? 'bg-white/10 text-electric' : 'bg-navy-50 text-navy'}`}>{ICON[r.kind]}</span>
-                      <span className="min-w-0 grow">
-                        <span className="block truncate text-sm font-medium"><Hl text={r.title} q={q} on={on} /></span>
-                        {r.sub && <span className={`block truncate text-xs ${on ? 'text-paper/70' : 'text-muted'}`}><Hl text={r.sub} q={q} on={on} /></span>}
-                      </span>
-                      <span className={`label-mono hidden shrink-0 sm:block ${on ? 'text-electric' : 'text-faint'}`}>{r.kind}</span>
-                      {r.external && <span aria-label="opens in a new tab" className={`text-xs ${on ? 'text-paper/70' : 'text-faint'}`}>↗</span>}
-                    </li>
-                  );
-                })}
-              </Fragment>
-            )) : (
-              <li className="px-3 py-10 text-center text-sm text-muted">
-                <p className="font-display text-lg font-[650] text-ink">No match for “{q}”</p>
-                <p className="mt-1">Try fewer words, another scope, or check the spelling.{sc !== 'all' && <> <button type="button" className="font-semibold text-navy underline" onClick={() => setScope('all')}>Search everything</button></>}</p>
-              </li>
-            )}
-          </ul>
+          <ResultList groups={groups} sel={sel} q={q} sc={sc} onPick={pick} onHover={setSel} onAll={showAll} listRef={list} />
 
           {/* Preview */}
           <aside aria-label="Preview" className="hidden min-h-0 overflow-y-auto border-l border-line bg-paper p-5 md:block">
@@ -213,3 +188,42 @@ export default function CommandPalette({ open, onClose, index }) {
 function Hl({ text, q, on }) {
   return highlight(text, q).map(([s, m], i) => (m ? <mark key={i} className={`rounded-[3px] px-px ${on ? 'bg-electric text-ink' : 'bg-electric-50 text-ink'}`}>{s}</mark> : <Fragment key={i}>{s}</Fragment>));
 }
+
+// The result list only re-renders when the (deferred) results or the selection change, not on every keystroke:
+// typing updates the input at once, and this heavier part follows when React has time.
+const ResultList = memo(function ResultList({ groups, sel, q, sc, onPick, onHover, onAll, listRef }) {
+  let n = -1;
+  return (
+    <ul id="palette-list" ref={listRef} role="listbox" aria-label="Results" className="min-h-0 overflow-y-auto p-2">
+      {groups.some(([, l]) => l.length) ? groups.map(([g, l, total]) => (
+        <Fragment key={g}>
+          <li role="presentation" className="label-mono flex items-center justify-between px-3 pb-1 pt-3 text-faint first:pt-1">
+            <span>{g}</span>{total > l.length && <span className="normal-case tracking-normal">{total - l.length} more · Tab to narrow</span>}
+          </li>
+          {l.map((r) => {
+            const i = ++n;
+            const on = i === sel;
+            return (
+              <li key={`${g}-${r.kind}-${r.href}-${i}`} id={`pal-${i}`} role="option" aria-selected={on}
+                onMouseMove={() => onHover(i)} onClick={() => onPick(r)}
+                className={`flex cursor-pointer items-center gap-3 rounded-xl px-3 py-2 ${on ? 'bg-navy text-paper' : 'text-ink'}`}>
+                <span aria-hidden="true" className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg text-sm ${on ? 'bg-white/10 text-electric' : 'bg-navy-50 text-navy'}`}>{ICON[r.kind]}</span>
+                <span className="min-w-0 grow">
+                  <span className="block truncate text-sm font-medium"><Hl text={r.title} q={q} on={on} /></span>
+                  {r.sub && <span className={`block truncate text-xs ${on ? 'text-paper/70' : 'text-muted'}`}><Hl text={r.sub} q={q} on={on} /></span>}
+                </span>
+                <span className={`label-mono hidden shrink-0 sm:block ${on ? 'text-electric' : 'text-faint'}`}>{r.kind}</span>
+                {r.external && <span aria-label="opens in a new tab" className={`text-xs ${on ? 'text-paper/70' : 'text-faint'}`}>↗</span>}
+              </li>
+            );
+          })}
+        </Fragment>
+      )) : (
+        <li className="px-3 py-10 text-center text-sm text-muted">
+          <p className="font-display text-lg font-[650] text-ink">No match for “{q}”</p>
+          <p className="mt-1">Try fewer words, another scope, or check the spelling.{sc !== 'all' && <> <button type="button" className="font-semibold text-navy underline" onClick={onAll}>Search everything</button></>}</p>
+        </li>
+      )}
+    </ul>
+  );
+});

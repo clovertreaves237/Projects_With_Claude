@@ -12,12 +12,12 @@ export const MarkIcon = ({ className = 'h-5 w-5' }) => <span aria-hidden="true" 
 
 export function PageHeader({ eyebrow, title, children, aside }) {
   return (
-    <header className="page-band grid-paper relative mb-8 overflow-hidden rounded-3xl bg-abyss px-6 py-7 text-paper shadow-lift animate-rise md:px-8 md:py-8">
-      <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-navy/50 blur-3xl" />
+    <header className="page-band grid-paper relative mb-8 overflow-hidden rounded-3xl bg-abyss px-6 py-7 text-paper shadow-lift md:px-8 md:py-8">
+      <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-[radial-gradient(closest-side,rgb(30_58_138_/_0.50),transparent)]" />
       <div className="relative flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
         <div className="min-w-0 max-w-3xl">
           {eyebrow && <p className="label-mono flex items-center gap-2.5 text-electric"><MarkIcon />{eyebrow}</p>}
-          <h1 className="mt-3 font-display text-[2.125rem] font-[650] leading-[1.05] tracking-[-0.025em] sm:text-[2.625rem]">{title}</h1>
+          <h1 className="mt-3 font-display text-[clamp(1.75rem,6vw,2.625rem)] font-[650] leading-[1.06] tracking-[-0.025em]">{title}</h1>
           {children && <p className="mt-3 text-[0.9375rem] leading-relaxed text-paper/75">{children}</p>}
         </div>
         {aside && <OnDark.Provider value={true}><div className="flex flex-wrap items-end gap-6">{aside}</div></OnDark.Provider>}
@@ -69,9 +69,9 @@ const TONES = {
 };
 export function Badge({ tone = 'muted', children, title, dot = false }) {
   return (
-    <span title={title} className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-0.5 text-[0.75rem] font-medium leading-5 ring-1 ring-inset ${TONES[tone]}`}>
-      {dot && <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-current" />}
-      {children}
+    <span title={title} className={`inline-flex max-w-full min-w-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-0.5 text-[0.75rem] font-medium leading-5 ring-1 ring-inset ${TONES[tone]}`}>
+      {dot && <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-current" />}
+      <span className="min-w-0 truncate">{children}</span>
     </span>
   );
 }
@@ -173,8 +173,8 @@ export function Progress({ value, max, tone = 'navy', labelText }) {
 }
 
 export const ExtLink = ({ href, children, className = '' }) => (
-  <a href={href} target="_blank" rel="noreferrer" className={`inline-flex items-center gap-1 text-navy underline decoration-navy/30 underline-offset-[3px] hover:decoration-electric hover:decoration-2 ${className}`}>
-    {children}<svg aria-hidden="true" viewBox="0 0 12 12" className="h-2.5 w-2.5 shrink-0"><path d="M4 2h6v6M10 2 3 9" fill="none" stroke="currentColor" strokeWidth="1.6" /></svg>
+  <a href={href} target="_blank" rel="noreferrer" className={`inline-flex max-w-full items-center gap-1 text-navy underline decoration-navy/30 underline-offset-[3px] hover:decoration-electric hover:decoration-2 ${className}`}>
+    <span className="min-w-0 [overflow-wrap:anywhere]">{children}</span><svg aria-hidden="true" viewBox="0 0 12 12" className="h-2.5 w-2.5 shrink-0"><path d="M4 2h6v6M10 2 3 9" fill="none" stroke="currentColor" strokeWidth="1.6" /></svg>
     <span className="sr-only">(opens in a new tab)</span>
   </a>
 );
@@ -183,7 +183,7 @@ export const ExtLink = ({ href, children, className = '' }) => (
 // Numbers count up once when they first appear (skipped with reduced motion). Non-numbers render as is.
 export function CountUp({ value, ms = 700 }) {
   const n = typeof value === 'number' ? value : null;
-  const [shown, setShown] = useState(() => (n === null || n === 0 || (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? value : 0));
+  const [shown, setShown] = useState(() => (n === null || n === 0 || typeof window === 'undefined' || !document.documentElement.classList.contains('motion-ready') || window.matchMedia('(prefers-reduced-motion: reduce)').matches ? value : 0));
   const done = useRef(false);
   useEffect(() => {
     if (n === null || done.current || shown === value) { setShown(value); return undefined; }

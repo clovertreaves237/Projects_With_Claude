@@ -52,12 +52,12 @@ export default function Resources({ records }) {
       </div>
 
       {list.length ? (
-        <ul className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-3">
           {list.map((r) => (
-            <li key={r.slug} className={`flex flex-col rounded-2xl border bg-white p-5 shadow-card ${r.role === 'primary' ? 'border-electric/70' : 'border-line'}`}>
+            <li key={r.slug} className={`cv-auto flex flex-col rounded-2xl border bg-white p-5 shadow-card ${r.role === 'primary' ? 'border-electric/70' : 'border-line'}`}>
               <div className="flex items-start justify-between gap-3">
-                <p className="label-mono flex items-center gap-2 text-faint"><SiteIcon url={r.url} />{host(r.url)}</p>
-                <span className="font-mono text-[0.6875rem] text-faint" title={`Pitched at level ${r.level}`}>{r.kind ?? 'docs'} · L{r.level}</span>
+                <p className="label-mono flex min-w-0 items-center gap-2 text-faint"><SiteIcon url={r.url} /><span className="truncate" title={host(r.url)}>{host(r.url)}</span></p>
+                <span className="shrink-0 whitespace-nowrap font-mono text-[0.6875rem] text-faint" title={`Pitched at level ${r.level}`}>{r.kind ?? 'docs'} · L{r.level}</span>
               </div>
               <h2 className="mt-1.5 font-display text-lg font-[650] leading-snug"><ExtLink href={r.url} className="text-ink! no-underline! hover:text-navy!">{r.name}</ExtLink></h2>
               <p className="mt-1 text-sm text-muted">{r.subject}</p>

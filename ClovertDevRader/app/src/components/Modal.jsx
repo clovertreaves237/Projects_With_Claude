@@ -16,7 +16,7 @@ export default function Modal({ eyebrow, title, onClose, children, footer, wide 
   }, []);
 
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-abyss/55 backdrop-blur-sm sm:items-center sm:p-4" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-abyss/75  sm:items-center sm:p-4" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div ref={box} role="dialog" aria-modal="true" aria-labelledby="modal-title"
         className={`flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-3xl bg-white shadow-lift animate-rise sm:rounded-3xl ${wide ? 'max-w-3xl' : 'max-w-2xl'}`}>
         <div className="flex items-center justify-between border-b border-line px-6 py-4">

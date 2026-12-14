@@ -69,7 +69,7 @@ export default function AssessmentDialog({ records, topic: initialTopic, writabl
         </span>
       </>}>
       <form id="assess-form" onSubmit={submit} className="space-y-5" noValidate>
-        <div className="grid gap-4 sm:grid-cols-[1fr_auto_auto]">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-[minmax(0,1fr)_auto_auto]">
           <label className="block text-sm font-medium">Topic <span className="text-critical" aria-hidden="true">*</span>
             <select value={topic} onChange={(e) => { setTopic(e.target.value); const nt = topics.find((x) => x.slug === e.target.value); setLevel(Math.min((nt?.level_current ?? 0) + 1, 4) || 1); }} className={field}>
               <option value="">Choose a topic…</option>
@@ -92,7 +92,7 @@ export default function AssessmentDialog({ records, topic: initialTopic, writabl
 
         <fieldset>
           <legend className="text-sm font-medium">Evidence <span className="font-normal text-muted">· tick what you can show, then give the proof</span></legend>
-          <div className="mt-2 grid gap-2 sm:grid-cols-2">
+          <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
             {V.rubric_item.map((k) => {
               const on = !!items[k];
               return (

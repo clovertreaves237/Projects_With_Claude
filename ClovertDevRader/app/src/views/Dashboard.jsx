@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { startTransition, useEffect, useState } from 'react';
 import RadarScope from '../components/RadarScope.jsx';
 import { LevelMeter, label, CountUp } from '../components/ui.jsx';
 import { usePlanClock, currentCycle, planDays, streak } from '../lib/plan.js';
@@ -39,66 +39,41 @@ export default function Dashboard({ records, inbox }) {
   const todayIdx = clock.phase === 'during' ? clock.dayIndex : clock.phase === 'after' ? days.length - 1 : -1;
   const ready = clock.phase === 'during' || clock.phase === 'after';
   const run = streak(days, clock);
+  const later = useAfterFirstPaint();
+  const small = useSmall();
 
-  return (
-    <div className="grid-paper relative overflow-hidden rounded-3xl bg-abyss p-4 text-paper shadow-lift sm:p-6 lg:p-8">
-      <div aria-hidden="true" className="pointer-events-none absolute -left-32 -top-32 h-96 w-96 rounded-full bg-navy/40 blur-3xl" />
-      <div aria-hidden="true" className="pointer-events-none absolute -right-24 top-1/3 h-80 w-80 rounded-full bg-navy/30 blur-3xl" />
-
-      {/* Header: the headline and a live clock */}
-      <header className="relative flex flex-wrap items-end justify-between gap-x-8 gap-y-4 border-b border-white/10 pb-6">
-        <div className="min-w-0">
-          <p className="label-mono flex items-center gap-2 text-electric">
-            <span aria-hidden="true" className="relative flex h-2 w-2"><span className="absolute inset-0 animate-ping rounded-full bg-electric/60" /><span className="relative h-2 w-2 rounded-full bg-electric" /></span>
-            Command deck · Cycle {cycle}{stage ? ` · ${stage.theme}` : ''}
-          </p>
-          <h1 className="mt-3 font-display text-[2.25rem] font-[650] leading-[1] tracking-[-0.03em] sm:text-[3.25rem]">
-            {topics.length} topics on the scope.<br />
-            <span className="text-electric">{inCycle.length} in play this cycle.</span>
-          </h1>
+  // Every panel once; the desktop grid and the phone column below arrange them differently.
+  const P = {
+    radar: (
+      <section aria-label="Radar scope" className="relative rounded-2xl border border-white/10 bg-white/[0.025] p-4 sm:p-6">
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="font-display text-[1rem] font-[650] tracking-tight text-paper">Radar scope</h2>
+          <a href="#/curriculum" className="shrink-0 whitespace-nowrap text-xs font-semibold text-electric hover:underline">Curriculum →</a>
         </div>
-        <div className="flex flex-col items-end gap-3"><LiveClock clock={clock} /><Streak run={run} clock={clock} /><a href="#/card" target="_blank" rel="noreferrer" className="label-mono text-paper/70 hover:text-electric">Share card ↗<span className="sr-only"> (opens in a new tab)</span></a></div>
-      </header>
-
-      {/* Scope + telemetry */}
-      <div className="relative mt-6 grid gap-5 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
-        <section aria-label="Radar scope" className="relative rounded-2xl border border-white/10 bg-white/[0.025] p-4 sm:p-6">
-          <div className="flex items-center justify-between gap-3">
-            <h2 className="font-display text-[1rem] font-[650] tracking-tight text-paper">Radar scope · 8 domains · L1–L4</h2>
-            <a href="#/curriculum" className="text-xs font-semibold text-electric hover:underline">Curriculum →</a>
-          </div>
-          <div className="mt-2"><RadarScope topics={topics} values={V} focus={focused?.slug} onFocus={setFocus} cycle={cycle} /></div>
-          <p className="mx-auto mt-3 grid max-w-md grid-cols-2 gap-x-6 gap-y-1.5 font-mono text-[0.6875rem] text-paper/70">
-            <span><span aria-hidden="true" className="mr-1.5 inline-block h-2 w-2 rounded-full bg-paper align-middle" />planned this cycle</span>
-            <span><span aria-hidden="true" className="mr-1.5 inline-block h-2 w-2 rounded-full bg-electric align-middle" />in progress or levelled</span>
-            <span><span aria-hidden="true" className="mr-1.5 inline-block h-2 w-2 rounded-full border border-electric align-middle" />target level</span>
-            <span><span aria-hidden="true" className="mr-1.5 inline-block h-1 w-1 rounded-full bg-paper/60 align-middle" />later cycles</span>
-          </p>
-          {focused && (
-            <a href={`#/topics/${focused.slug}`} className="group mt-5 block rounded-xl border border-white/10 bg-abyss/70 p-4 backdrop-blur transition-colors hover:border-electric/50">
-              <span className="flex flex-wrap items-center justify-between gap-2">
-                <span className="label-mono text-paper/70">{focus ? 'Locked on' : 'Next up'} · {focused.domain} {V.domain_names[focused.domain]}</span>
-                <span className="rounded-full bg-white/10 px-2 py-0.5 text-[0.75rem] text-paper/85 ring-1 ring-inset ring-white/15">{label(focused.status)}</span>
-              </span>
-              <span className="mt-1.5 block font-display text-xl font-[650]">{focused.name}</span>
-              <span className="mt-1 block text-sm text-paper/70">{focused.next_action || 'Open the topic to set its next action'}</span>
-              <span className="mt-3 flex items-center justify-between">
-                <LevelMeter current={focused.level_current} target={focused.level_target} names={V.level_names} dark />
-                <span aria-hidden="true" className="text-electric transition-transform group-hover:translate-x-1">→</span>
-              </span>
-            </a>
-          )}
-        </section>
-
-        <div className="grid min-w-0 content-start gap-5">
-          <Progress days={days} todayIdx={todayIdx} ready={ready} clock={clock} />
-          <DomainTelemetry topics={topics} values={V} cycle={cycle} />
-        </div>
-      </div>
-
-      <FirstSteps records={records} ticks={ticks} clock={clock} />
-
-      {/* Readout strip */}
+        <div className="mt-2"><RadarScope topics={topics} values={V} focus={focused?.slug} onFocus={setFocus} cycle={cycle} /></div>
+        <p className="mx-auto mt-3 grid max-w-md grid-cols-2 gap-x-6 gap-y-1.5 font-mono text-[0.6875rem] text-paper/70">
+          <span><span aria-hidden="true" className="mr-1.5 inline-block h-2 w-2 rounded-full bg-paper align-middle" />planned this cycle</span>
+          <span><span aria-hidden="true" className="mr-1.5 inline-block h-2 w-2 rounded-full bg-electric align-middle" />in progress or levelled</span>
+          <span><span aria-hidden="true" className="mr-1.5 inline-block h-2 w-2 rounded-full border border-electric align-middle" />target level</span>
+          <span><span aria-hidden="true" className="mr-1.5 inline-block h-1 w-1 rounded-full bg-paper/60 align-middle" />later cycles</span>
+        </p>
+        {focused && (
+          <a href={`#/topics/${focused.slug}`} className="group mt-5 block rounded-xl border border-white/10 bg-abyss/70 p-4 transition-colors hover:border-electric/50">
+            <span className="flex flex-wrap items-center justify-between gap-2">
+              <span className="label-mono text-paper/70">{focus ? 'Locked on' : 'Next up'} · {focused.domain} {V.domain_names[focused.domain]}</span>
+              <span className="rounded-full bg-white/10 px-2 py-0.5 text-[0.75rem] text-paper/85 ring-1 ring-inset ring-white/15">{label(focused.status)}</span>
+            </span>
+            <span className="mt-1.5 block font-display text-xl font-[650]">{focused.name}</span>
+            <span className="mt-1 block text-sm text-paper/70">{focused.next_action || 'Open the topic to set its next action'}</span>
+            <span className="mt-3 flex items-center justify-between">
+              <LevelMeter current={focused.level_current} target={focused.level_target} names={V.level_names} dark />
+              <span aria-hidden="true" className="text-electric transition-transform group-hover:translate-x-1">→</span>
+            </span>
+          </a>
+        )}
+      </section>
+    ),
+    readouts: (
       <ul aria-label="Readouts" className="relative mt-5 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 sm:grid-cols-3 xl:grid-cols-6">
         <Readout n={inCycle.length} k="Topics this cycle" href="#/topics" />
         <Readout n={started.length} k="Topics started" href="#/topics" />
@@ -107,54 +82,130 @@ export default function Dashboard({ records, inbox }) {
         <Readout n={untriaged.length} k="Feed to triage" href="#/radar" />
         <Readout n={inProduction} k="Videos in production" href="#/pipeline" />
       </ul>
+    ),
+    nextUp: (
+      <Deck title={active.length ? 'In progress' : 'Start here'} action={['#/topics', 'Topic tracker']}>
+        <ol className="divide-y divide-white/10">
+          {next.map((t) => (
+            <li key={t.slug}>
+              <a href={`#/topics/${t.slug}`} className="group -mx-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 rounded-lg px-2 py-2.5 hover:bg-white/[0.05]">
+                <span className="w-7 shrink-0 font-mono text-xs text-electric">{t.domain}</span>
+                <span className="min-w-0 grow basis-52">
+                  <span className="block font-semibold group-hover:text-electric">{t.name}</span>
+                  <span className="line-clamp-1 block text-[0.8125rem] text-paper/70">{t.next_action}</span>
+                </span>
+                <LevelMeter current={t.level_current} target={t.level_target} names={V.level_names} compact dark />
+              </a>
+            </li>
+          ))}
+        </ol>
+      </Deck>
+    ),
+    latest: (
+      <Deck title="Latest intelligence" action={['#/radar', 'Triage']} fold>
+        <ul className="space-y-3">
+          {untriaged.slice(0, 3).map((i) => (
+            <li key={i.id} className="text-sm">
+              <span className="label-mono block truncate text-paper/60">{i.sourceName} · {ago(i.date)}</span>
+              <a href={i.link} target="_blank" rel="noreferrer" className="mt-0.5 line-clamp-2 block font-medium leading-snug hover:text-electric">{i.title}<span className="sr-only"> (opens in a new tab)</span></a>
+            </li>
+          ))}
+        </ul>
+      </Deck>
+    ),
+  };
 
-      {/* Instruments */}
-      <div className="relative mt-5 grid gap-5 md:grid-cols-2 xl:grid-cols-4">
-        <Today clock={clock} className="md:col-span-2" />
-        {ready ? <Countdown clock={clock} roadmap={records.roadmap} /> : <SetupPrompt title="Cycle milestone" />}
-        {ready ? <WeekRings days={days} clock={clock} /> : <SetupPrompt title="Week blocks" />}
+  return (
+    <div className="grid-paper relative overflow-hidden rounded-3xl bg-abyss p-4 text-paper shadow-lift sm:p-6 lg:p-8">
+      <div aria-hidden="true" className="pointer-events-none absolute -left-32 -top-32 h-96 w-96 rounded-full bg-[radial-gradient(closest-side,rgb(30_58_138_/_0.40),transparent)]" />
+      <div aria-hidden="true" className="pointer-events-none absolute -right-24 top-1/3 h-80 w-80 rounded-full bg-[radial-gradient(closest-side,rgb(30_58_138_/_0.30),transparent)]" />
 
-        {ready ? <Heatmap days={days} todayIdx={todayIdx} className="md:col-span-2" /> : <SetupPrompt title="Daily blocks" wide className="md:col-span-2" />}
-        <Flagship steps={steps} done={done} className="md:col-span-2" />
+      {/* Header: the headline and a live clock */}
+      <header className="relative flex flex-wrap items-end justify-between gap-x-8 gap-y-4 border-b border-white/10 pb-6">
+        <div className="min-w-0">
+          <p className="label-mono flex items-center gap-2 text-electric">
+            <span aria-hidden="true" className="relative flex h-2 w-2"><span className="absolute inset-0 animate-ping rounded-full bg-electric/60" /><span className="relative h-2 w-2 rounded-full bg-electric" /></span>
+            Command deck · Cycle {cycle}{stage ? ` · ${stage.theme}` : ''}
+          </p>
+          <h1 className="mt-3 font-display text-[clamp(1.75rem,7vw,3.25rem)] font-[650] leading-[1.02] tracking-[-0.03em]">
+            {topics.length} topics on the scope.<br />
+            <span className="text-electric">{inCycle.length} in play this cycle.</span>
+          </h1>
+        </div>
+        <div className="flex w-full flex-wrap items-center justify-between gap-3 sm:w-auto sm:flex-col sm:items-end"><LiveClock clock={clock} /><Streak run={run} clock={clock} /><a href="#/card" target="_blank" rel="noreferrer" className="label-mono text-paper/70 hover:text-electric">Share card ↗<span className="sr-only"> (opens in a new tab)</span></a></div>
+      </header>
 
-        <Deck title={active.length ? 'In progress' : 'Start here'} action={['#/topics', 'Topic tracker']} className="md:col-span-2">
-          <ol className="divide-y divide-white/10">
-            {next.map((t) => (
-              <li key={t.slug}>
-                <a href={`#/topics/${t.slug}`} className="group -mx-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 rounded-lg px-2 py-2.5 hover:bg-white/[0.05]">
-                  <span className="w-7 shrink-0 font-mono text-xs text-electric">{t.domain}</span>
-                  <span className="min-w-0 grow basis-52">
-                    <span className="block font-semibold group-hover:text-electric">{t.name}</span>
-                    <span className="line-clamp-1 block text-[0.8125rem] text-paper/70">{t.next_action}</span>
-                  </span>
-                  <LevelMeter current={t.level_current} target={t.level_target} names={V.level_names} compact dark />
-                </a>
-              </li>
-            ))}
-          </ol>
-        </Deck>
-        <FeedMix items={untriaged} names={V.category_names} fold />
-        <GapMonitor gaps={gaps} critical={critical} />
+      {small ? (
+        /* Phones: what to do now first, reference panels folded. */
+        <div className="relative mt-5 grid grid-cols-1 gap-4">
+          <Today clock={clock} />
+          <FirstSteps records={records} ticks={ticks} clock={clock} />
+          {P.nextUp}
+          <Progress days={days} todayIdx={todayIdx} ready={ready} clock={clock} />
+          {ready ? <WeekRings days={days} clock={clock} /> : <SetupPrompt title="Week blocks" />}
+          {P.radar}
+          {later && (
+            <>
+              {P.readouts}
+              <GapMonitor gaps={gaps} critical={critical} />
+              <Flagship steps={steps} done={done} fold />
+              {ready ? <Heatmap days={days} todayIdx={todayIdx} fold /> : <SetupPrompt title="Daily blocks" />}
+              {ready ? <Countdown clock={clock} roadmap={records.roadmap} fold /> : <SetupPrompt title="Cycle milestone" />}
+              <DomainTelemetry topics={topics} values={V} cycle={cycle} />
+              <FeedMix items={untriaged} names={V.category_names} fold />
+              <Deck title="Topic pipeline" action={['#/topics', 'Board']} fold><PipelineBars topics={topics} statuses={V.status} /></Deck>
+              <VideoFunnel videos={videos} statuses={V.video_status} />
+              {P.latest}
+              <Roadmap roadmap={records.roadmap} cycle={cycle} clock={clock} />
+            </>
+          )}
+        </div>
+      ) : (
+        <>
+          {/* Scope + telemetry */}
+          <div className="relative mt-6 grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+            {P.radar}
+            <div className="grid min-w-0 content-start gap-5">
+              <Progress days={days} todayIdx={todayIdx} ready={ready} clock={clock} />
+              <DomainTelemetry topics={topics} values={V} cycle={cycle} />
+            </div>
+          </div>
 
-        <Deck title="Topic pipeline" action={['#/topics', 'Board']} className="md:col-span-2" fold>
-          <PipelineBars topics={topics} statuses={V.status} />
-        </Deck>
-        <VideoFunnel videos={videos} statuses={V.video_status} />
-        <Deck title="Latest intelligence" action={['#/radar', 'Triage']} fold>
-          <ul className="space-y-3">
-            {untriaged.slice(0, 3).map((i) => (
-              <li key={i.id} className="text-sm">
-                <span className="label-mono block truncate text-paper/60">{i.sourceName} · {ago(i.date)}</span>
-                <a href={i.link} target="_blank" rel="noreferrer" className="mt-0.5 line-clamp-2 block font-medium leading-snug hover:text-electric">{i.title}<span className="sr-only"> (opens in a new tab)</span></a>
-              </li>
-            ))}
-          </ul>
-        </Deck>
+          <FirstSteps records={records} ticks={ticks} clock={clock} />
 
-        <Roadmap roadmap={records.roadmap} cycle={cycle} clock={clock} className="md:col-span-2 xl:col-span-4" />
-      </div>
+          {/* Below the fold: rendered right after the first paint, so the headline and scope appear first. */}
+          {later ? (
+            <>
+              {P.readouts}
+              {/* Instruments */}
+              <div className="relative mt-5 grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-4">
+                <Today clock={clock} className="md:col-span-2" />
+                {ready ? <Countdown clock={clock} roadmap={records.roadmap} /> : <SetupPrompt title="Cycle milestone" />}
+                {ready ? <WeekRings days={days} clock={clock} /> : <SetupPrompt title="Week blocks" />}
+                {ready ? <Heatmap days={days} todayIdx={todayIdx} className="md:col-span-2" /> : <SetupPrompt title="Daily blocks" wide className="md:col-span-2" />}
+                <Flagship steps={steps} done={done} className="md:col-span-2" />
+                <div className="md:col-span-2">{P.nextUp}</div>
+                <FeedMix items={untriaged} names={V.category_names} fold />
+                <GapMonitor gaps={gaps} critical={critical} />
+                <div className="md:col-span-2"><Deck title="Topic pipeline" action={['#/topics', 'Board']} fold><PipelineBars topics={topics} statuses={V.status} /></Deck></div>
+                <VideoFunnel videos={videos} statuses={V.video_status} />
+                {P.latest}
+                <Roadmap roadmap={records.roadmap} cycle={cycle} clock={clock} className="md:col-span-2 xl:col-span-4" />
+              </div>
+            </>
+          ) : <div aria-hidden="true" className="min-h-[60rem]" />}
+        </>
+      )}
     </div>
   );
+}
+
+// True from the frame after the first paint (lets the browser show the top of the page before the rest renders).
+function useAfterFirstPaint() {
+  const [ok, setOk] = useState(false);
+  // A transition renders in small, interruptible slices, so the rest of the deck never blocks input.
+  useEffect(() => { let t; const id = requestAnimationFrame(() => { t = setTimeout(() => startTransition(() => setOk(true)), 0); }); return () => { cancelAnimationFrame(id); clearTimeout(t); }; }, []);
+  return ok;
 }
 
 // A panel on the deck. With `fold`, it starts folded on phones (under 768 px) and opens on tap.
@@ -179,7 +230,7 @@ function Deck({ title, action, children, className = '', fold = false }) {
     <section className={`min-w-0 rounded-2xl border border-white/10 bg-white/[0.035] p-4 sm:p-5 ${className}`}>
       <div className="mb-4 flex items-center justify-between gap-3">
         <h2 className="font-display text-[1rem] font-[650] tracking-tight text-paper">{title}</h2>
-        {action && <a href={action[0]} className="group inline-flex items-center gap-1 text-xs font-semibold text-electric">{action[1]}<span aria-hidden="true" className="transition-transform group-hover:translate-x-0.5">→</span></a>}
+        {action && <a href={action[0]} className="group inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-xs font-semibold text-electric">{action[1]}<span aria-hidden="true" className="transition-transform group-hover:translate-x-0.5">→</span></a>}
       </div>
       {children}
     </section>
@@ -202,8 +253,8 @@ function LiveClock({ clock }) {
   useEffect(() => { const t = setInterval(() => setNow(new Date()), 1000); return () => clearInterval(t); }, []);
   const p = (n) => String(n).padStart(2, '0');
   return (
-    <div className="text-right">
-      <p className="font-mono text-[2rem] font-semibold leading-none tabular-nums tracking-tight sm:text-[2.5rem]" aria-hidden="true">
+    <div className="sm:text-right">
+      <p className="hidden font-mono text-[clamp(1.5rem,6vw,2.5rem)] font-semibold leading-none tabular-nums tracking-tight sm:block" aria-hidden="true">
         {p(now.getHours())}:{p(now.getMinutes())}<span className="text-paper/60">:{p(now.getSeconds())}</span>
       </p>
       <p className="label-mono mt-2 text-paper/70">
@@ -348,7 +399,7 @@ function Today({ clock, className }) {
   const light = d.day === 'Sun';
   return (
     <Deck title={`Today · Week ${clock.weekN} ${d.day}`} action={['#/planner', 'Full week']} className={className}>
-      <div className={`grid gap-4 ${light ? '' : 'lg:grid-cols-[1.6fr_1fr]'}`}>
+      <div className={`grid gap-4 ${light ? '' : 'lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]'}`}>
         <div>
           <p className="label-mono text-electric">{light ? 'Light day · 1–1.5 h' : 'Study / build · 2.5 h'}</p>
           <p className="md-dark mt-1.5 text-[0.9375rem] leading-relaxed"><MdInline>{d.study}</MdInline></p>
@@ -365,7 +416,7 @@ function Today({ clock, className }) {
 }
 
 // Days to the end of the current cycle and its milestone, as a ring.
-function Countdown({ clock, roadmap }) {
+function Countdown({ clock, roadmap, fold }) {
   const cw = roadmap?.cycle_weeks ?? 2;
   const during = clock.phase === 'during';
   const cyc = during ? clock.week.cycle : clock.plan?.weeks[0]?.cycle ?? 1;
@@ -378,7 +429,7 @@ function Countdown({ clock, roadmap }) {
   const f = Math.min(Math.max(elapsed / (cw * 7), 0), 1);
   const R = 46, L = 2 * Math.PI * R;
   return (
-    <Deck title={`Cycle ${cyc} milestone`}>
+    <Deck title={`Cycle ${cyc} milestone`} fold={fold}>
       <div className="flex items-center gap-4">
         <svg viewBox="0 0 110 110" className="h-28 w-28 shrink-0" role="img" aria-label={`${left} days left in cycle ${cyc}`}>
           <circle cx="55" cy="55" r={R} fill="none" stroke="#F9FAFB" strokeOpacity="0.08" strokeWidth="8" />
@@ -428,11 +479,11 @@ function WeekRings({ days, clock }) {
 }
 
 // Every plan day as a cell; brightness = share of that day's blocks ticked.
-function Heatmap({ days, todayIdx, className }) {
+function Heatmap({ days, todayIdx, className, fold }) {
   const weeks = [...new Set(days.map((d) => d.week))];
   const DAY = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
   return (
-    <Deck title="Daily blocks" action={['#/planner', 'Planner']} className={className}>
+    <Deck title="Daily blocks" action={['#/planner', 'Planner']} className={className} fold={fold}>
       <div className="grid grid-cols-[2.25rem_repeat(7,minmax(0,1fr))] gap-1.5" role="img" aria-label={`Daily blocks ticked across ${days.length} plan days`}>
         <span />
         {DAY.map((d, i) => <span key={i} aria-hidden="true" className="text-center font-mono text-[0.625rem] text-paper/60">{d}</span>)}
@@ -464,10 +515,10 @@ function Row({ w, list, base, todayIdx }) {
   );
 }
 
-function Flagship({ steps, done, className }) {
+function Flagship({ steps, done, className, fold }) {
   const current = steps.find((s) => !done.includes(Number(s[0])));
   return (
-    <Deck title="Flagship · AI dashboard vs engineered" action={['#/projects', 'Project']} className={className}>
+    <Deck title="Flagship · AI dashboard vs engineered" action={['#/projects', 'Project']} className={className} fold={fold}>
       <ol className="grid grid-cols-11 gap-1" aria-label={`${done.length} of ${steps.length} flagship steps done`}>
         {steps.map(([n, name]) => {
           const ok = done.includes(Number(n));
@@ -634,7 +685,7 @@ function FirstSteps({ records, ticks, clock }) {
         <h2 id="first-steps" className="font-display text-lg font-[650]">Getting started</h2>
         <p className="font-mono text-xs text-paper/70">{done} of {steps.length} done</p>
       </div>
-      <ol className="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-7">
+      <ol className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-7">
         {steps.map(([t, ok, href], i) => (
           <li key={t}>
             <a href={href} className={`flex h-full items-start gap-2.5 rounded-xl p-3 text-sm transition-colors ${ok ? 'bg-white/[0.04] text-paper/60' : i === next ? 'bg-electric text-ink shadow-lift' : 'bg-white/[0.06] text-paper hover:bg-white/10'}`}>

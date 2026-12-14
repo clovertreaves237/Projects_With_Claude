@@ -24,7 +24,10 @@
     "test": "node --test scripts/tests/",
     "icons": "node scripts/fetch-icons.mjs",
     "card": "node scripts/build-card.mjs",
-    "push": "node scripts/push-github.mjs"
+    "push": "node scripts/push-github.mjs",
+    "perf": "node scripts/perf.mjs",
+    "fonts": "node scripts/build-fonts.mjs",
+    "postbuild": "node scripts/prerender-boot.mjs"
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "^5.3.1",

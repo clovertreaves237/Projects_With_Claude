@@ -45,7 +45,7 @@ export default function Curriculum({ records, param }) {
       {/* Roadmap */}
       <section aria-labelledby="roadmap-h" className="mb-10">
         <SectionLabel id="roadmap-h" aside="From docs/roadmap.md">Roadmap · {roadmap.length} cycles of 2 weeks</SectionLabel>
-        <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+        <ol className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
           {roadmap.map((c) => {
             const list = topics.filter((t) => t.cycle === c.n);
             const now = c.n === cycle;
@@ -72,7 +72,7 @@ export default function Curriculum({ records, param }) {
 
       {/* Domains */}
       <SectionLabel aside="Priority from ARCHITECTURE §5.2">Domains</SectionLabel>
-      <ul className="mb-10 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <ul className="mb-10 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {V.domain.map((code) => {
           const d = domains.get(code);
           const list = topics.filter((t) => t.domain === code);
@@ -105,7 +105,7 @@ export default function Curriculum({ records, param }) {
 
       {/* Level ladder */}
       <h2 className="mb-3 font-display text-[1.125rem] font-[650] tracking-tight text-ink">What each level proves and unlocks</h2>
-      <section aria-label="What each level means" className="grid gap-px overflow-hidden rounded-2xl border border-line bg-line shadow-card sm:grid-cols-2 xl:grid-cols-4">
+      <section aria-label="What each level means" className="grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-line bg-line shadow-card sm:grid-cols-2 xl:grid-cols-4">
         {LEVELS.map(([l, name, proof, unlocks, framing], i) => (
           <div key={l} className="bg-white p-5">
             <div className="flex items-end gap-[3px]" aria-hidden="true">{[1, 2, 3, 4].map((n) => <span key={n} style={{ height: 4 + n * 3 }} className={`w-[7px] rounded-[2px] ${n <= i + 1 ? 'bg-navy' : 'bg-line'}`} />)}</div>
@@ -138,7 +138,7 @@ function DomainPage({ d, records, cycle }) {
         <div className="flex flex-wrap items-start justify-between gap-6">
           <div className="max-w-3xl">
             <p className="label-mono text-electric">Domain {d.code.slice(1)} of 8 · {prio}</p>
-            <h1 className="mt-2 font-display text-[2.5rem] font-[650] leading-[1.02] tracking-[-0.025em] sm:text-[3.25rem]">{d.name}</h1>
+            <h1 className="mt-2 font-display text-[clamp(1.875rem,7vw,3.25rem)] font-[650] leading-[1.04] tracking-[-0.025em]">{d.name}</h1>
             <p className="mt-3 text-paper/70">{why}. {d.duration}</p>
           </div>
           <dl className="grid grid-cols-3 gap-6">
@@ -174,7 +174,7 @@ function DomainPage({ d, records, cycle }) {
         </ol>
       </section>
 
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <ListPanel title="Expected competencies" items={d.competencies} />
         <ListPanel title="Assessment criteria" items={d.assessment_criteria} />
         <ListPanel title="Practical exercises" items={d.exercises} />
@@ -193,7 +193,7 @@ function DomainPage({ d, records, cycle }) {
         </Panel>
       </div>
 
-      <div className="mt-5 grid gap-5 lg:grid-cols-3">
+      <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-3">
         <ResPanel title="Official documentation" list={res(d.official_docs)} />
         <ResPanel title="Books" list={res(d.books)} empty="No book needed: the official docs cover this domain." />
         <ResPanel title="Video and interactive courses" list={res(d.courses)} empty="No course needed: practise through the flagship." />
@@ -202,7 +202,7 @@ function DomainPage({ d, records, cycle }) {
       {d.publish_qualification && (
         <>
           <h2 className="mb-3 mt-8 font-display text-[1.125rem] font-[650] tracking-tight text-ink">What qualifies you to publish at each level</h2>
-          <dl className="grid gap-px overflow-hidden rounded-2xl border border-line bg-line shadow-card sm:grid-cols-2 xl:grid-cols-4">
+          <dl className="grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-line bg-line shadow-card sm:grid-cols-2 xl:grid-cols-4">
             {['L1', 'L2', 'L3', 'L4'].map((l, i) => (
               <div key={l} className="bg-white p-5">
                 <dt className="font-display text-lg font-[650]"><span className="text-navy">{l}</span> {V.level_names[i + 1]}</dt>

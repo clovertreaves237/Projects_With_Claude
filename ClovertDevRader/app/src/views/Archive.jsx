@@ -49,7 +49,7 @@ export default function Archive({ records, param, reload }) {
           {writable === false && <p className="max-w-xs text-xs text-paper/70">Static build: the desk gives you the lines to paste into the record. Run <code className="font-mono">npm run dev</code> to save directly.</p>}
         </div>
 
-        <div className="mt-6 grid gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
+        <div className="mt-6 grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
           {/* Scheduled */}
           <div className="min-w-0 rounded-2xl border border-white/10 bg-white/[0.04] p-4">
             <h3 className="font-display text-[1rem] font-[650] tracking-tight text-paper">Up next · {scheduled.length} scheduled</h3>

@@ -102,7 +102,7 @@ export default function PublishDialog({ video: v, records, writable, initialMode
             ))}
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {mode === 'publish' ? <>
               <label className="block text-sm font-medium">Publish date<input type="date" value={date} onChange={(e) => setDate(e.target.value)} className={field} /></label>
               <label className="block text-sm font-medium">Link {visibility === 'public' && <span className="font-normal text-faint">(YouTube, LinkedIn…)</span>}<input type="url" value={link} onChange={(e) => setLink(e.target.value)} placeholder="https://" className={field} /></label>
@@ -127,7 +127,7 @@ export default function PublishDialog({ video: v, records, writable, initialMode
 
           <fieldset className="rounded-2xl border border-line p-4">
             <legend className="px-1 text-sm font-medium">Readiness gate</legend>
-            <div className="grid gap-2 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               {READY.map(([k, t]) => (
                 <label key={k} className="flex cursor-pointer items-center gap-2.5 text-sm">
                   <input type="checkbox" checked={checks[k]} onChange={(e) => setChecks((c) => ({ ...c, [k]: e.target.checked }))} className="h-4 w-4 accent-navy" />{t}

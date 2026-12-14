@@ -80,7 +80,7 @@ export default function Planner({ records, param, reload, videos = records.video
           <button type="button" onClick={replan} className="rounded-xl bg-navy px-4 py-2 text-sm font-semibold text-paper hover:bg-navy-900">Re-plan from week {behind.n}</button>
         </div>
       )}
-      <div className="mb-2 grid grid-cols-2 gap-3 lg:grid-cols-4" role="group" aria-label="Plan weeks">
+      <div className="mb-2 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4" role="group" aria-label="Plan weeks">
         {plan.weeks.map((w) => {
           const st = states[w.n - 1];
           const on = w.n === weekN;
@@ -90,7 +90,7 @@ export default function Planner({ records, param, reload, videos = records.video
               className={`h-full min-w-0 rounded-xl px-4 py-3 text-left ring-1 ring-inset transition-colors ${on ? 'bg-navy text-paper ring-navy' : 'bg-white text-ink ring-line hover:ring-navy/30'}`}>
               <span className="flex items-center justify-between gap-2">
                 <span className={`label-mono ${on ? 'text-electric' : 'text-faint'}`}>Cycle {w.cycle} · Week {w.n}</span>
-                <span className={`rounded-full px-1.5 text-[0.625rem] font-semibold uppercase leading-4 tracking-wide ${tone}`}>{st.state === 'unscheduled' ? 'Set date' : st.state}</span>
+                <span className={`shrink-0 whitespace-nowrap rounded-full px-1.5 text-[0.625rem] font-semibold uppercase leading-4 tracking-wide ${tone}`}>{st.state === 'unscheduled' ? 'Set date' : st.state}</span>
               </span>
               <span className={`mt-1 block font-mono text-xs ${on ? 'text-paper/80' : 'text-muted'}`}>{range(st)}{st.start && st.state !== 'upcoming' ? ` · ${st.done}/${st.total} blocks` : ''}</span>
               <span className="mt-1 line-clamp-2 block text-sm font-medium leading-snug">{w.title.replace(/\s*\(.*\)$/, '')}</span>
@@ -109,7 +109,7 @@ export default function Planner({ records, param, reload, videos = records.video
           const light = d.day === 'Sun';
           return (
             <li key={d.day} aria-current={today ? 'date' : undefined}
-              className={`relative grid gap-4 rounded-2xl border p-4 shadow-card md:grid-cols-[7rem_1fr] md:p-5 ${today ? 'border-electric bg-white ring-4 ring-electric/25' : past ? 'border-line bg-paper shadow-none' : 'border-line bg-white'}`}>
+              className={`relative grid grid-cols-1 gap-4 rounded-2xl border p-4 shadow-card md:grid-cols-[7rem_minmax(0,1fr)] md:p-5 ${today ? 'border-electric bg-white ring-4 ring-electric/25' : past ? 'border-line bg-paper shadow-none' : 'border-line bg-white'}`}>
               <div className="flex items-baseline gap-3 md:block">
                 <p className={`font-display text-3xl font-[650] leading-none ${today ? 'text-navy' : 'text-ink'}`}>{d.day}</p>
                 {date && <p className="font-mono text-xs text-faint md:mt-1">{fmtDate(date, { day: 'numeric', month: 'short' })}</p>}
@@ -117,7 +117,7 @@ export default function Planner({ records, param, reload, videos = records.video
                 {past && !today && <p className="label-mono text-faint md:mt-2">Past</p>}
                 {d.level && d.level !== '—' && <p className="mt-0 text-xs text-muted md:mt-3"><span className="label-mono block text-faint">Target</span>{d.level}</p>}
               </div>
-              <div className={`grid gap-4 ${light ? '' : 'lg:grid-cols-[1.7fr_1fr_1fr]'}`}>
+              <div className={`grid gap-4 ${light ? '' : 'lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)_minmax(0,1fr)]'}`}>
                 <Block on={ticks[id]?.study} toggle={() => toggle(id, 'study')} name={light ? 'Weekly review' : 'Study / build'} time={light ? '1–1.5 h' : '2.5 h'}>{d.study}</Block>
                 {!light && <Block on={ticks[id]?.produce} toggle={() => toggle(id, 'produce')} name="Produce" time="1 h">{d.produce}</Block>}
                 {!light && <Block on={ticks[id]?.records} toggle={() => toggle(id, 'records')} name="Deliverable" time="0.5 h">{d.deliverable}</Block>}
@@ -148,7 +148,7 @@ export default function Planner({ records, param, reload, videos = records.video
         </Panel>
       )}
 
-      <div className="mt-8 grid gap-5 lg:grid-cols-2">
+      <div className="mt-8 grid grid-cols-1 gap-5 lg:grid-cols-2">
         <Panel title="From the last weekly review" action={<button type="button" onClick={() => setReviewing(true)} className="text-xs font-semibold text-navy hover:underline">+ Write this week's review</button>}>
           {weekly?.next_actions?.length ? (
             <>

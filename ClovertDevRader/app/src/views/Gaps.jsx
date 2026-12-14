@@ -61,7 +61,7 @@ export default function Gaps({ records, param, reload }) {
             const src = topics.get(g.source) ?? videos.get(g.source);
             return (
               <li key={g.slug} className={`rounded-2xl border bg-white p-5 shadow-card ${crit ? 'border-critical/40 border-l-4 border-l-critical' : 'border-line'}`}>
-                <div className="grid gap-5 lg:grid-cols-[1.3fr_1fr_1fr]">
+                <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)]">
                   <div>
                     <div className="flex flex-wrap gap-1.5">
                       <Badge tone={crit ? 'critical' : 'muted'} dot>{g.severity}</Badge><Badge>{label(g.gap_type)}</Badge>
@@ -69,7 +69,7 @@ export default function Gaps({ records, param, reload }) {
                     </div>
                     <p className="mt-2 font-display text-lg font-[650] leading-snug">{g.missing}</p>
                     {g.why_it_matters && <p className="mt-1 text-sm text-muted">{g.why_it_matters}</p>}
-                    <p className="mt-2 text-xs text-faint">From <a href={topics.has(g.source) ? `#/topics/${g.source}` : '#/pipeline'} className="text-navy hover:underline">{src?.name ?? src?.title ?? g.source}</a>{g.date_opened ? ` · opened ${fmtDate(g.date_opened)}` : ''}{g.date_closed ? ` · closed ${fmtDate(g.date_closed)}` : ''}</p>
+                    <p className="mt-2 text-xs text-faint">From <a href={topics.has(g.source) ? `#/topics/${g.source}` : '#/pipeline'} className="text-navy underline decoration-navy/30 underline-offset-2 hover:decoration-navy">{src?.name ?? src?.title ?? g.source}</a>{g.date_opened ? ` · opened ${fmtDate(g.date_opened)}` : ''}{g.date_closed ? ` · closed ${fmtDate(g.date_closed)}` : ''}</p>
                   </div>
                   <div><p className="label-mono text-faint">Corrective exercise</p><p className="mt-1 text-sm">{g.corrective_exercise || <span className="italic text-faint">Add one when you edit the gap</span>}</p></div>
                   <div><p className="label-mono text-faint">Evidence to close</p><p className={`mt-1 text-sm ${g.closing_evidence ? '' : 'italic text-faint'}`}>{g.closing_evidence || 'Recorded when the gap closes'}</p></div>
@@ -148,7 +148,7 @@ function GapDialog({ dialog, records, writable, onClose, onDone }) {
   const field = 'mt-1 w-full rounded-xl border border-line bg-white px-3 py-2 text-sm shadow-card focus:border-navy/40 focus:outline-none';
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-abyss/55 backdrop-blur-sm sm:items-center sm:p-4" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-abyss/75  sm:items-center sm:p-4" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div ref={box} role="dialog" aria-modal="true" aria-labelledby="gap-dialog-title" className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-t-3xl bg-white shadow-lift animate-rise sm:rounded-3xl">
         <div className="sticky top-0 z-10 flex items-center justify-between border-b border-line bg-white px-6 py-4">
           <div>
@@ -169,7 +169,7 @@ function GapDialog({ dialog, records, writable, onClose, onDone }) {
             {(mode === 'close' || mode === 'reopen') && <p className="rounded-xl bg-paper p-3 text-sm"><span className="label-mono block text-faint">Gap</span>{g.missing}</p>}
 
             {(mode === 'new' || mode === 'edit') && <>
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <label className="block text-sm font-medium">Exposed by <span className="text-critical" aria-hidden="true">*</span>
                   <select value={form.source} onChange={set('source')} required className={field}>
                     <option value="">Choose a topic or video…</option>
@@ -193,7 +193,7 @@ function GapDialog({ dialog, records, writable, onClose, onDone }) {
 
               <fieldset>
                 <legend className="text-sm font-medium">Type <span className="text-critical" aria-hidden="true">*</span></legend>
-                <div className="mt-1 grid gap-2 sm:grid-cols-3">
+                <div className="mt-1 grid grid-cols-1 gap-2 sm:grid-cols-3">
                   {V.gap_type.map((t) => (
                     <label key={t} className={`cursor-pointer rounded-xl px-3 py-2 text-sm ring-1 ring-inset ${form.gap_type === t ? 'bg-navy text-paper ring-navy' : 'ring-line hover:ring-navy/30'}`}>
                       <input type="radio" name="gap_type" value={t} checked={form.gap_type === t} onChange={set('gap_type')} className="sr-only" />
@@ -210,7 +210,7 @@ function GapDialog({ dialog, records, writable, onClose, onDone }) {
               <label className="block text-sm font-medium">Why it matters
                 <textarea value={form.why_it_matters} onChange={set('why_it_matters')} rows={2} placeholder="What goes wrong in a video or a build if this stays open" className={field} />
               </label>
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <label className="block text-sm font-medium">Corrective exercise
                   <textarea value={form.corrective_exercise} onChange={set('corrective_exercise')} rows={2} placeholder="A small, specific exercise" className={field} />
                 </label>

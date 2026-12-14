@@ -45,7 +45,7 @@ export default function Reviews({ records, period, reload }) {
       <PageHeader eyebrow={c.eyebrow} title={c.title}
         aside={<button type="button" onClick={() => setOpen(true)} className="rounded-xl bg-navy px-4 py-2.5 text-sm font-semibold text-paper shadow-card hover:bg-navy-900"><span aria-hidden="true" className="text-electric">+ </span>Write the {period} review</button>}>{c.intro}</PageHeader>
 
-      <div className="grid gap-5 lg:grid-cols-[1fr_22rem]">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <Panel title={`Facts since ${last ? 'the last review' : `the last ${c.days} days`} · ${fmtDate(since)}`} tone="dark" className="grid-paper">
           <div className="grid grid-cols-2 gap-6 sm:grid-cols-3">
             {facts.filter(([n, k]) => n || k !== 'topics levelled up').map(([n, k]) => <Readout key={k} value={n} tone={n ? 'electric' : 'paper'}>{k}</Readout>)}
@@ -65,7 +65,7 @@ export default function Reviews({ records, period, reload }) {
           {reviews.map((r) => (
             <li key={r.slug} className="rounded-2xl border border-line bg-white p-6 shadow-card">
               <p className="font-display text-xl font-[650]">{fmtDate(r.date, { month: 'long', year: 'numeric', day: 'numeric' })}</p>
-              <div className="mt-4 grid gap-5 md:grid-cols-2 xl:grid-cols-4">
+              <div className="mt-4 grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-4">
                 <List name="Wins" items={r.wins} />
                 <List name="Gaps found" items={r.gaps_found} />
                 <List name="Level changes" items={r.level_changes} />
@@ -93,7 +93,7 @@ function List({ name, items, accent }) {
     <div>
       <p className="label-mono text-faint">{name}</p>
       {list.length
-        ? <ul className="mt-2 space-y-1.5 text-sm">{list.map((x, i) => <li key={i} className="flex gap-2"><span aria-hidden="true" className={accent ? 'text-electric-600' : 'text-faint'}>▸</span>{typeof x === 'string' ? x : JSON.stringify(x)}</li>)}</ul>
+        ? <ul className="mt-2 space-y-1.5 text-sm">{list.map((x, i) => <li key={i} className="flex gap-2"><span aria-hidden="true" className={accent ? 'text-electric-600' : 'text-faint'}>▸</span><span className="min-w-0 [overflow-wrap:anywhere]">{typeof x === 'string' ? x : JSON.stringify(x)}</span></li>)}</ul>
         : <p className="mt-2 text-sm italic text-faint">None recorded</p>}
     </div>
   );

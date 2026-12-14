@@ -99,7 +99,7 @@ export default function ReviewDialog({ records, period: initial = 'weekly', writ
           <ol className="mt-1.5 list-decimal space-y-1 pl-5 text-muted">{PROMPTS[period].map((p) => <li key={p}>{p}</li>)}</ol>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <label className="block text-sm font-medium">Wins <span className="font-normal text-muted">· one per line</span><textarea value={wins} onChange={(e) => setWins(e.target.value)} rows={4} className={field} /></label>
           <label className="block text-sm font-medium">Next actions <span className="font-normal text-muted">· one per line; they show in the planner</span><textarea value={next} onChange={(e) => setNext(e.target.value)} rows={4} className={field} /></label>
           <label className="block text-sm font-medium">Gaps found<textarea value={gaps} onChange={(e) => setGaps(e.target.value)} rows={3} className={field} /></label>

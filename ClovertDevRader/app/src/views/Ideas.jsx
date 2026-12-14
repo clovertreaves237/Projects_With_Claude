@@ -64,7 +64,7 @@ function Bank({ ideas, topics, V }) {
       </div>
 
       {list.length ? (
-        <ul className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
           {list.map((v) => {
             const t = topics.get(v.topic);
             const [tone, text] = unlockState(v, t);
@@ -75,7 +75,7 @@ function Bank({ ideas, topics, V }) {
                     {isVertical(v)
                       ? <span className="grid-paper flex h-full items-center justify-center"><Thumbnail video={v} className="h-[88%] w-auto rounded-lg shadow-lift" label={false} /></span>
                       : <Thumbnail video={v} className="w-full" label={false} />}
-                    <span className="absolute right-2 top-2 rounded-md bg-abyss/80 px-1.5 py-0.5 font-mono text-[0.6875rem] font-semibold text-paper backdrop-blur">{v.shoot?.length ?? v.format}</span>
+                    <span className="absolute right-2 top-2 rounded-md bg-abyss/80 px-1.5 py-0.5 font-mono text-[0.6875rem] font-semibold text-paper">{v.shoot?.length ?? v.format}</span>
                   </span>
                   <span className="flex grow flex-col p-4">
                     <span className="label-mono text-navy">{v.series} · {isVertical(v) ? 'Short' : label(v.format)}</span>
@@ -95,7 +95,7 @@ function Bank({ ideas, topics, V }) {
 
       <section aria-labelledby="thumb-rules" className="mt-10 rounded-2xl border border-line bg-white p-6 shadow-card">
         <h2 id="thumb-rules" className="font-display text-[1.125rem] font-[650] tracking-tight text-ink">Thumbnail rules · all series</h2>
-        <ol className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+        <ol className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
           {RULES.map(([k, d], i) => (
             <li key={k}><p className="font-mono text-xs font-semibold text-electric-600">0{i + 1}</p><p className="mt-1 font-display font-[650]">{k}</p><p className="mt-1 text-sm leading-relaxed text-muted">{d}</p></li>
           ))}
@@ -117,13 +117,13 @@ function Brief({ video: v, topic: t, records }) {
       <a href="#/ideas" className="label-mono inline-flex items-center gap-1.5 text-navy hover:underline"><span aria-hidden="true">←</span> Idea bank</a>
       <header className="page-band grid-paper relative mb-8 mt-3 overflow-hidden rounded-3xl bg-abyss px-6 py-7 text-paper shadow-lift md:px-8">
         <p className="label-mono flex items-center gap-2 text-navy"><span aria-hidden="true" className="h-1.5 w-1.5 rotate-45 bg-electric" />{v.series} · {SERIES_NOTE[v.series]}</p>
-        <h1 className="mt-2 max-w-4xl font-display text-[2rem] font-[650] leading-[1.08] tracking-[-0.025em] sm:text-[2.5rem]">{v.title}</h1>
+        <h1 className="mt-2 max-w-4xl font-display text-[clamp(1.5rem,5.5vw,2.5rem)] font-[650] leading-[1.1] tracking-[-0.025em]">{v.title}</h1>
         <p className="mt-3 flex flex-wrap gap-2">
           <Badge tone={tone} dot>{text}</Badge><Badge>{vertical ? 'Short · 9:16' : `${label(v.format)} · 16:9`}</Badge><Badge>{label(v.visibility)}</Badge><Badge>{label(v.framing)}</Badge>{s.length && <Badge tone="navy">{s.length}</Badge>}
         </p>
       </header>
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
         {/* Thumbnail */}
         <section aria-labelledby="th-h" className="min-w-0 space-y-4">
           <h2 id="th-h" className="font-display text-[1.125rem] font-[650] tracking-tight text-ink">Thumbnail</h2>
@@ -131,7 +131,7 @@ function Brief({ video: v, topic: t, records }) {
             <Thumbnail video={v} className={vertical ? 'w-full max-w-[17rem] rounded-xl' : 'w-full'} />
           </div>
           <div className="rounded-2xl border border-line bg-white p-5 shadow-card">
-            <dl className="grid gap-4 sm:grid-cols-2">
+            <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div><dt className="label-mono text-faint">On the thumbnail</dt><dd className="mt-1 font-display text-lg font-[700] uppercase tracking-tight">{th.text}</dd>{th.sub && <dd className="text-sm text-muted">{th.sub}</dd>}</div>
               <div><dt className="label-mono text-faint">Layout</dt><dd className="mt-1 text-sm">{label(th.layout)}{th.left_label ? ` · ${th.left_label} vs ${th.right_label}` : ''}{th.number ? ` · ${th.number}` : ''}</dd>
                 <dt className="label-mono mt-3 text-faint">Face</dt><dd className="mt-1 text-sm">{th.face ?? 'Optional'}</dd></div>
@@ -162,7 +162,7 @@ function Brief({ video: v, topic: t, records }) {
             </blockquote>
           )}
           <div className="rounded-2xl border border-line bg-white p-5 shadow-card">
-            <dl className="grid gap-4 sm:grid-cols-[1fr_auto]">
+            <dl className="grid grid-cols-1 gap-4 sm:grid-cols-[minmax(0,1fr)_auto]">
               <div><dt className="label-mono text-faint">Setup</dt><dd className="mt-1 text-sm leading-relaxed">{s.setup ?? 'Not planned yet'}</dd></div>
               <div><dt className="label-mono text-faint">Length</dt><dd className="mt-1 font-mono text-sm font-semibold">{s.length ?? '—'}</dd></div>
             </dl>
@@ -193,7 +193,7 @@ function Brief({ video: v, topic: t, records }) {
 
           <div className="rounded-2xl border border-line bg-white p-5 shadow-card">
             <p className="label-mono text-faint">Readiness gate</p>
-            <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+            <ul className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
               {checks.map(([k, ok]) => (
                 <li key={k} className="flex items-center gap-2 text-sm"><span aria-hidden="true" className={`grid h-5 w-5 place-items-center rounded-md text-[0.6875rem] ${ok ? 'bg-ok text-paper' : 'ring-1 ring-inset ring-line'}`}>{ok ? '✓' : ''}</span>{label(k)}<span className="sr-only">{ok ? ': done' : ': to do'}</span></li>
               ))}

@@ -85,7 +85,7 @@ export function SparkGrid({ series, max, empty }) {
   if (!any) return <p className="rounded-xl border border-dashed border-navy/20 p-5 text-center text-sm text-muted">{empty}</p>;
   const W = 160, H = 44;
   return (
-    <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+    <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
       {series.map((s) => {
         const pts = s.points;
         const t0 = pts[0]?.t ?? 0; const t1 = pts.at(-1)?.t ?? 1;

@@ -49,12 +49,12 @@ export default function Experiments({ records, kind, reload }) {
     <>
       {/* Hero with the brand mark */}
       <header className="grid-paper relative mb-8 overflow-hidden rounded-3xl bg-abyss px-6 py-9 text-paper shadow-lift md:px-10">
-        <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-24 h-96 w-96 rounded-full bg-navy/60 blur-3xl" />
-        <div className="relative grid items-center gap-8 lg:grid-cols-[1fr_auto]">
+        <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-24 h-96 w-96 rounded-full bg-[radial-gradient(closest-side,rgb(30_58_138_/_0.60),transparent)]" />
+        <div className="relative grid grid-cols-1 items-center gap-8 lg:grid-cols-[minmax(0,1fr)_auto]">
           <div className="max-w-3xl">
             <p className="label-mono flex flex-wrap items-center gap-3 text-electric">{c.eyebrow}
               <a href={`#/${c.other[0]}`} className="rounded-full px-2.5 py-0.5 text-paper/75 ring-1 ring-inset ring-white/20 hover:bg-white/10 hover:text-paper">{c.other[1]} →</a></p>
-            <h1 className="mt-3 font-display text-[2.5rem] font-[650] leading-none tracking-[-0.03em] sm:text-[3.25rem]">{c.title}<span className="text-electric">.</span></h1>
+            <h1 className="mt-3 font-display text-[clamp(2rem,7.5vw,3.25rem)] font-[650] leading-none tracking-[-0.03em]">{c.title}<span className="text-electric">.</span></h1>
             <p className="mt-4 max-w-2xl text-[0.9375rem] leading-relaxed text-paper/75">{c.intro}</p>
             <dl className="mt-6 flex flex-wrap gap-x-8 gap-y-3">
               {[[list.length, kind === 'project' ? 'Projects' : 'Experiments'], [list.filter((e) => e.status === 'running').length, 'Running'], ...(allSteps.length ? [[`${doneSteps}/${allSteps.length}`, 'Steps done']] : []), [list.filter((e) => e.status === 'done').length, 'Done']].map(([n, k]) => (
@@ -132,7 +132,7 @@ function ExperimentCard({ e, records, writable, say }) {
       {topics.length > 0 && (
         <div className="border-t border-line px-6 py-5 md:px-8">
           <p className="label-mono text-faint">Topics it trains</p>
-          <p className="mt-2 flex flex-wrap gap-1.5">{topics.map((t) => <a key={t.slug} href={`#/topics/${t.slug}`} className="transition-transform hover:-translate-y-0.5"><Badge tone="navy">{t.name}</Badge></a>)}</p>
+          <p className="mt-2 flex flex-wrap gap-1.5">{topics.map((t) => <a key={t.slug} href={`#/topics/${t.slug}`} className="inline-flex transition-transform hover:-translate-y-0.5"><Badge tone="navy">{t.name}</Badge></a>)}</p>
         </div>
       )}
       {e.body?.trim() && (
@@ -205,7 +205,7 @@ function Stepper({ steps, done, next, busy, onToggle }) {
       </div>
 
       {/* The selected step */}
-      <div key={s.n} className="mt-6 grid gap-4 rounded-2xl border border-white/10 bg-white/[0.05] p-5 animate-rise md:grid-cols-[1fr_auto] md:items-end">
+      <div key={s.n} className="mt-6 grid grid-cols-1 gap-4 rounded-2xl border border-white/10 bg-white/[0.05] p-5 animate-rise md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
         <div>
           <p className="label-mono text-electric">Step {s.n} · week {s.week}{done.has(s.n) ? ' · done' : ''}</p>
           <p className="mt-1 font-display text-xl font-[650]">{s.action}</p>
