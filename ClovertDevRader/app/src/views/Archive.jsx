@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { toast } from '../components/Toaster.jsx';
-import { PageHeader, Badge, Empty, ExtLink, Stat, label } from '../components/ui.jsx';
+import { PageHeader, Badge, Empty, ExtLink, Stat, SectionLabel, label } from '../components/ui.jsx';
+import { downloadFile, toCsv } from '../lib/export.js';
 import Thumbnail, { isVertical } from '../components/Thumbnail.jsx';
 import PublishDialog, { releaseOf, READY } from '../components/PublishDialog.jsx';
 import { useWritable } from '../lib/api.js';
@@ -44,7 +45,7 @@ export default function Archive({ records, param, reload }) {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="label-mono text-electric">Release desk</p>
-            <h2 id="desk-h" className="mt-1 font-display text-2xl font-[650] tracking-tight sm:text-3xl">Publish now, or put it on the calendar.</h2>
+            <h2 id="desk-h" className="mt-1 font-display text-section font-[650] tracking-tight">Publish now, or put it on the calendar.</h2>
           </div>
           {writable === false && <p className="max-w-xs text-xs text-paper/70">Static build: the desk gives you the lines to paste into the record. Run <code className="font-mono">npm run dev</code> to save directly.</p>}
         </div>
@@ -118,19 +119,23 @@ export default function Archive({ records, param, reload }) {
       <section aria-label="By series" className="mb-6 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line shadow-card sm:grid-cols-3 lg:grid-cols-6">
         {V.series.map((s) => (
           <div key={s} className="bg-white p-4">
-            <p className={`font-display text-2xl font-[650] leading-none ${bySeries[s] ? 'text-navy' : 'text-faint'}`}>{bySeries[s]}</p>
+            <p className={`font-display text-stat font-[650] ${bySeries[s] ? 'text-navy' : 'text-faint'}`}>{bySeries[s]}</p>
             <p className="label-mono mt-2 text-faint">{s}</p>
           </div>
         ))}
       </section>
 
+      {/* The record of everything published: date, title, link. Exports as CSV for a spreadsheet. */}
+      <SectionLabel id="record-h" aside={published.length ? <span className="flex gap-3"><button type="button" onClick={() => exportPublished(published, topics)} className="font-semibold text-navy hover:underline">Export CSV</button><button type="button" onClick={() => exportPublished(published, topics, 'xlsx')} className="font-semibold text-navy hover:underline">Excel</button></span> : 'Newest first'}>
+        Published · {published.length}
+      </SectionLabel>
       {published.length ? (
         <ol className="relative space-y-4 border-l-2 border-navy/15 pl-6">
           {published.map((v) => (
             <li key={v.slug} className="relative rounded-2xl border border-line bg-white p-5 shadow-card">
               <span aria-hidden="true" className="absolute -left-[2.03rem] top-6 h-3 w-3 rounded-full border-2 border-paper bg-electric" />
               <p className="font-mono text-xs text-faint">{fmtDate(v.publish_date)} · {v.series} · {v.visibility}</p>
-              <p className="mt-1 font-display text-lg font-[650]">{v.link ? <ExtLink href={v.link}>{v.title}</ExtLink> : v.title}</p>
+              <p className="mt-1 font-display text-card font-[650]">{v.link ? <ExtLink href={v.link}>{v.title}</ExtLink> : v.title}</p>
               <p className="mt-2 flex flex-wrap gap-1.5"><Badge>{v.format}</Badge><Badge tone="navy">{topics.get(v.topic)?.name ?? v.topic}</Badge>{(v.gaps_found ?? []).length > 0 && <Badge tone="electric">{v.gaps_found.length} gap(s) found after</Badge>}</p>
             </li>
           ))}
@@ -144,6 +149,16 @@ export default function Archive({ records, param, reload }) {
       {open && <PublishDialog video={open} records={records} writable={writable} initialMode={dialog.mode} onClose={close} onDone={done} />}
     </>
   );
+}
+
+function exportPublished(list, topics, type = 'csv') {
+  const rows = [
+    ['Publish date', 'Title', 'Link', 'Series', 'Format', 'Visibility', 'Topic', 'Record'],
+    ...list.map((v) => [v.publish_date ?? '', v.title, v.link ?? '', v.series, v.format, v.visibility, topics.get(v.topic)?.name ?? v.topic, v.file]),
+  ];
+  const name = `published-archive-${new Date().toISOString().slice(0, 10)}`;
+  if (type === 'xlsx') return import('../lib/xlsx.js').then(({ downloadXlsx }) => downloadXlsx(name, rows, 'Published'));
+  return downloadFile(`${name}.csv`, toCsv(rows), 'text/csv');
 }
 
 // Five weeks from this Monday; plan weeks (from the planner start date) label each row, releases sit on their day.

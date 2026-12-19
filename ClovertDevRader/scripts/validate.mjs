@@ -147,15 +147,28 @@ export function validate(records = loadRecords(), V = loadValues()) {
     enumCheck(r, 'status', V.video_status);
     if (!blank(r.data.topic) && !exists(r.data.topic, 'topic')) warn(r, `topic "${r.data.topic}" has no record`);
     if (!blank(r.data.scheduled_for) && r.data.status !== 'published' && new Date(r.data.scheduled_for) < new Date()) warn(r, `scheduled for ${r.data.scheduled_for} but not marked published yet`);
+    // The Ready rule (app/src/lib/ready.js): level reached and all five checks; investigation framing waives
+    // the level and "verified". Checked for public videos that are Ready or published.
+    if (['ready', 'published'].includes(r.data.status) && r.data.visibility === 'public') {
+      const inv = /investigation/i.test(r.data.framing ?? '');
+      const missing = READINESS.filter((k) => r.data.readiness_checks?.[k] !== true && !(inv && k === 'verified'));
+      const topic = records.find((x) => x.type === 'topic' && x.slug === r.data.topic);
+      const level = Number(topic?.data.level_current ?? 0);
+      if (missing.length) err(r, `${r.data.status} without readiness checks (${missing.join(', ')})${inv ? '' : ' and not framed as an investigation'} (BR-03)`);
+      if (!inv && level < Number(r.data.level_required ?? 0)) err(r, `${r.data.status} but its topic is at L${level}; it needs L${r.data.level_required} (BR-03)`);
+    }
     if (r.data.status === 'published' && r.data.visibility === 'public') {
-      const ready = READINESS.every((k) => r.data.readiness_checks?.[k] === true);
-      if (!ready && !/investigation/i.test(r.data.framing ?? '')) err(r, 'published without readiness checks and not framed as an investigation (BR-03)');
       if (blank(r.data.link)) warn(r, 'published video has no link');
     }
   }
 
   for (const r of ofType('review')) enumCheck(r, 'period', V.review_period);
-  for (const r of ofType('experiment')) { enumCheck(r, 'kind', V.experiment_kind); enumCheck(r, 'status', V.experiment_status); }
+  for (const r of ofType('experiment')) {
+    enumCheck(r, 'kind', V.experiment_kind); enumCheck(r, 'status', V.experiment_status);
+    if (r.data.outcome) enumCheck(r, 'outcome', V.experiment_outcome);
+    for (const f of r.data.failure_types ?? []) if (!V.failure_type.includes(f)) warn(r, `failure type "${f}" is not one of ${V.failure_type.join(', ')}`);
+  }
+  for (const r of ofType('gap')) if (r.data.question && !exists(r.data.question, 'experiment')) warn(r, `question "${r.data.question}" has no experiment record`);
 
   return { errors, warnings, count: records.length };
 }

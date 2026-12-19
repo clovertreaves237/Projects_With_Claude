@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { toast } from '../components/Toaster.jsx';
-import { PageHeader, Panel, Empty, LevelMeter, ExtLink, Chips, Stat } from '../components/ui.jsx';
+import { PageHeader, Panel, Empty, LevelMeter, ExtLink, CountTabs, Stat, SectionLabel } from '../components/ui.jsx';
 import AssessmentDialog from '../components/AssessmentDialog.jsx';
 import { SparkGrid } from '../components/Charts.jsx';
 import { useWritable } from '../lib/api.js';
@@ -40,11 +40,14 @@ export default function Assessments({ records, param, reload }) {
     <>
       <PageHeader eyebrow="Learn · Section 04" title="Competency"
         aside={<><Stat n={topics.length} k="Topics shown" />{filled > 0 && <Stat n={`${filled}/${totalCells}`} k="Evidence cells" />}<Stat n={all.length} k="Assessments" />
-          <button type="button" onClick={() => setDialog({ topic: '' })} className="self-center rounded-xl bg-navy px-4 py-2.5 text-sm font-semibold text-paper shadow-card hover:bg-navy-900"><span aria-hidden="true" className="text-electric">+ </span>Log an assessment</button></>}>
+          <span className="flex flex-wrap gap-2 self-center">
+            <button type="button" onClick={() => setDialog({ topic: '' })} className="whitespace-nowrap rounded-xl bg-navy px-4 py-2.5 text-sm font-semibold text-paper shadow-card hover:bg-navy-900"><span aria-hidden="true" className="text-electric">+ </span>Log an assessment</button>
+            <button type="button" onClick={() => document.getElementById('log-h')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} className="whitespace-nowrap rounded-xl px-4 py-2.5 text-sm font-semibold text-paper ring-1 ring-inset ring-white/25 hover:bg-white/10">Assessment log · {all.length} <span aria-hidden="true">↓</span></button>
+          </span></>}>
         Every claimed level needs an assessment record with proof: a commit, a CodePen, a recording or a note. The matrix fills in as evidence arrives. Confidence alone never counts.
       </PageHeader>
 
-      <div className="mb-4"><Chips labelText="Cycle" options={['all', ...cycles]} value={cyc} onChange={setCyc} render={(c) => (c === 'all' ? 'All cycles' : `Cycle ${c}`)} counts={Object.fromEntries([['all', allTopics.length], ...cycles.map((c) => [c, allTopics.filter((t) => t.cycle === c).length])])} /></div>
+      <div className="mb-4"><CountTabs labelText="Cycle" options={['all', ...cycles]} value={cyc} onChange={setCyc} render={(c) => (c === 'all' ? 'All' : c)} counts={Object.fromEntries([['all', allTopics.length], ...cycles.map((c) => [c, allTopics.filter((t) => t.cycle === c).length])])} /></div>
       <section aria-label="Evidence matrix" className="relative overflow-hidden rounded-2xl border border-line bg-white shadow-card">
         <div className="scroll-quiet overflow-x-auto">
           <table className="w-full min-w-[56rem] border-collapse text-sm">
@@ -82,17 +85,14 @@ export default function Assessments({ records, param, reload }) {
       </section>
 
       <section aria-labelledby="history-h" className="mt-6">
-        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-          <h2 id="history-h" className="font-display text-[1.125rem] font-[650] tracking-tight text-ink">Level points over time, per domain</h2>
-          <span className="text-xs text-faint">Sum of each topic's highest assessed level · same scale for every domain</span>
-        </div>
+        <SectionLabel id="history-h" aside="Sum of each topic's highest assessed level">Level points over time, per domain</SectionLabel>
         <SparkGrid series={levelHistory(allTopics, all.slice().reverse(), V)} max={Math.max(1, ...V.domain.map((d) => allTopics.filter((t) => t.domain === d).length * 4))}
           empty="Your level history draws itself here after the first assessment." />
       </section>
 
       <div className="mt-6 grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <section aria-label="Assessment log">
-          <h2 className="mb-3 font-display text-[1.125rem] font-[650] tracking-tight text-ink">Assessment log</h2>
+        <section aria-labelledby="log-h" className="scroll-mt-20">
+          <SectionLabel id="log-h" aside={all.length ? `${all.length} logged · newest first` : null}>Assessment log</SectionLabel>
           {all.length ? (
             <ul className="space-y-3">
               {all.map((a) => {
@@ -100,7 +100,7 @@ export default function Assessments({ records, param, reload }) {
                 return (
                   <li key={a.slug} className="rounded-2xl border border-line bg-white p-5 shadow-card">
                     <div className="flex flex-wrap items-baseline justify-between gap-2">
-                      <p className="min-w-0 font-display text-lg font-[650] [overflow-wrap:anywhere]"><a href={`#/topics/${a.topic}`} className="hover:text-navy">{t?.name ?? a.topic}</a> <span className="text-navy">→ L{a.level_claimed} {V.level_names[a.level_claimed]}</span></p>
+                      <p className="min-w-0 font-display text-card font-[650] [overflow-wrap:anywhere]"><a href={`#/topics/${a.topic}`} className="hover:text-navy">{t?.name ?? a.topic}</a> <span className="text-navy">→ L{a.level_claimed} {V.level_names[a.level_claimed]}</span></p>
                       <p className="font-mono text-xs text-faint">{fmtDate(a.date)}</p>
                     </div>
                     <ul className="mt-3 space-y-1.5 text-sm">
@@ -118,8 +118,10 @@ export default function Assessments({ records, param, reload }) {
               })}
             </ul>
           ) : (
-            <Empty title="No assessments yet" file="records/assessments/<topic>-L2.md" icon="◎">
-              The first ones are due on Sunday of week 1: one per topic you studied, each listing its evidence. <button type="button" onClick={() => setDialog({ topic: '' })} className="font-semibold text-navy underline underline-offset-2">Log one here</button>; the topic's level updates with it.
+            <Empty title="No assessments yet" icon="◎">
+              <p>An assessment is a level claim with proof: pick a topic, tick what you can show, add a link or a note. The first ones are due on Sunday of week 1.</p>
+              <button type="button" onClick={() => setDialog({ topic: '' })} className="mt-4 rounded-xl bg-navy px-4 py-2.5 text-sm font-semibold text-paper shadow-card hover:bg-navy-900"><span aria-hidden="true" className="text-electric">+ </span>Log your first assessment</button>
+              <p className="mt-3 text-xs text-faint">Each one is saved as <code className="font-mono">records/assessments/&lt;topic&gt;-l&lt;level&gt;-&lt;date&gt;.md</code>, appears here and on its topic page, and updates the counts above.</p>
             </Empty>
           )}
         </section>

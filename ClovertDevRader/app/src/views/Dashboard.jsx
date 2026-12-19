@@ -116,6 +116,8 @@ export default function Dashboard({ records, inbox }) {
   };
 
   return (
+    <>
+    <FirstRun records={records} clock={clock} ticks={ticks} />
     <div className="grid-paper relative overflow-hidden rounded-3xl bg-abyss p-4 text-paper shadow-lift sm:p-6 lg:p-8">
       <div aria-hidden="true" className="pointer-events-none absolute -left-32 -top-32 h-96 w-96 rounded-full bg-[radial-gradient(closest-side,rgb(30_58_138_/_0.40),transparent)]" />
       <div aria-hidden="true" className="pointer-events-none absolute -right-24 top-1/3 h-80 w-80 rounded-full bg-[radial-gradient(closest-side,rgb(30_58_138_/_0.30),transparent)]" />
@@ -127,7 +129,7 @@ export default function Dashboard({ records, inbox }) {
             <span aria-hidden="true" className="relative flex h-2 w-2"><span className="absolute inset-0 animate-ping rounded-full bg-electric/60" /><span className="relative h-2 w-2 rounded-full bg-electric" /></span>
             Command deck · Cycle {cycle}{stage ? ` · ${stage.theme}` : ''}
           </p>
-          <h1 className="mt-3 font-display text-[clamp(1.75rem,7vw,3.25rem)] font-[650] leading-[1.02] tracking-[-0.03em]">
+          <h1 className="mt-3 font-display text-page font-[650] tracking-[-0.02em]">
             {topics.length} topics on the scope.<br />
             <span className="text-electric">{inCycle.length} in play this cycle.</span>
           </h1>
@@ -197,6 +199,7 @@ export default function Dashboard({ records, inbox }) {
         </>
       )}
     </div>
+    </>
   );
 }
 
@@ -241,7 +244,7 @@ function Readout({ n, k, href, warn }) {
   return (
     <li className="flex">
       <a href={href} className="group flex grow flex-col bg-abyss/90 px-4 py-4 transition-colors hover:bg-abyss-2">
-        <span className={`font-display text-[2rem] font-[650] leading-none tabular-nums ${warn ? 'text-[#FCA5A5]' : n === 0 ? 'text-paper/45' : 'text-paper'}`}><CountUp value={n} /></span>
+        <span className={`font-display text-stat font-[650] tabular-nums ${warn ? 'text-[#FCA5A5]' : n === 0 ? 'text-paper/45' : 'text-paper'}`}><CountUp value={n} /></span>
         <span className="label-mono mt-2 text-[0.625rem] text-paper/60 group-hover:text-paper/80">{k}</span>
       </a>
     </li>
@@ -254,7 +257,7 @@ function LiveClock({ clock }) {
   const p = (n) => String(n).padStart(2, '0');
   return (
     <div className="sm:text-right">
-      <p className="hidden font-mono text-[clamp(1.5rem,6vw,2.5rem)] font-semibold leading-none tabular-nums tracking-tight sm:block" aria-hidden="true">
+      <p className="hidden font-mono text-stat-lg font-semibold tabular-nums tracking-tight sm:block" aria-hidden="true">
         {p(now.getHours())}:{p(now.getMinutes())}<span className="text-paper/60">:{p(now.getSeconds())}</span>
       </p>
       <p className="label-mono mt-2 text-paper/70">
@@ -288,7 +291,7 @@ function Progress({ days, todayIdx, ready, clock }) {
     <Deck title="Progress · live" action={['#/planner', 'Tick blocks']}>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="font-display text-[3.25rem] font-[650] leading-none tabular-nums tracking-tight">{pct}<span className="text-2xl text-paper/60">%</span></p>
+          <p className="font-display text-stat-lg font-[650] tabular-nums tracking-tight">{pct}<span className="text-lg text-paper/60">%</span></p>
           <p className="mt-1.5 text-sm text-paper/70">{blocks} of {total} plan blocks ticked</p>
         </div>
         <dl className="grid grid-cols-2 gap-x-5 text-right">
@@ -692,6 +695,42 @@ function FirstSteps({ records, ticks, clock }) {
               <span aria-hidden="true" className={`grid h-5 w-5 shrink-0 place-items-center rounded-full font-mono text-[0.6875rem] font-bold ${ok ? 'bg-[#6EE7B7] text-ink' : i === next ? 'bg-ink text-electric' : 'ring-1 ring-white/30'}`}>{ok ? '✓' : i + 1}</span>
               <span className={`leading-snug ${ok ? 'line-through decoration-white/30' : 'font-semibold'}`}>{t}<span className="sr-only">{ok ? ' (done)' : i === next ? ' (next)' : ''}</span></span>
             </a>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+// P-12 first run: three steps that make the dashboard come alive, ticked off as they happen; hidden when done or dismissed.
+function FirstRun({ records, clock, ticks }) {
+  const [hidden, setHidden] = useState(() => { try { return localStorage.getItem('clovert.guideDone') === '1'; } catch { return false; } });
+  const steps = [
+    ['Set the day your cycle starts', 'The planner counts weeks and days from it; everything dated follows.', '#/planner', clock.phase !== 'unset'],
+    ['Tick your first block', 'Open today in the planner, start its timer, tick it when done. The streak and progress start here.', '#/planner/today', Object.values(ticks ?? {}).some((t) => Object.values(t).some(Boolean))],
+    ['Log your first assessment', 'A level only changes with evidence. One assessment fills the competency matrix and the level meters.', '#/assessments/new', (records.assessment ?? []).length > 0],
+  ];
+  const done = steps.filter((s) => s[3]).length;
+  if (hidden || done === steps.length) return null;
+  const dismiss = () => { try { localStorage.setItem('clovert.guideDone', '1'); } catch { /* storage blocked */ } setHidden(true); };
+  return (
+    <section aria-labelledby="first-run-h" className="mb-6 rounded-2xl border border-electric bg-white p-5 shadow-card">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <p className="label-mono text-electric-600">Getting started · {done} of {steps.length}</p>
+          <h2 id="first-run-h" className="mt-1 font-display text-card font-[650] text-ink">Three steps and the dashboard comes alive</h2>
+        </div>
+        <button type="button" onClick={dismiss} className="text-xs font-semibold text-muted hover:text-ink">Hide this guide</button>
+      </div>
+      <ol className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-3">
+        {steps.map(([title, why, href, ok], i) => (
+          <li key={title} className={`rounded-xl border p-3 ${ok ? 'border-ok/30 bg-ok/5' : 'border-line'}`}>
+            <p className="flex items-center gap-2 text-sm font-semibold text-ink">
+              <span aria-hidden="true" className={`grid h-5 w-5 shrink-0 place-items-center rounded-full text-[0.6875rem] font-bold ${ok ? 'bg-ok text-paper' : 'bg-navy-50 text-navy'}`}>{ok ? '✓' : i + 1}</span>
+              {title}<span className="sr-only">{ok ? ' (done)' : ''}</span>
+            </p>
+            <p className="mt-1 text-xs leading-relaxed text-muted">{why}</p>
+            {!ok && <a href={href} className="mt-2 inline-block text-xs font-semibold text-navy hover:underline">Do it now →</a>}
           </li>
         ))}
       </ol>

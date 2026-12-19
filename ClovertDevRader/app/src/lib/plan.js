@@ -80,3 +80,17 @@ export function currentCycle(clock) {
   if (clock?.phase === 'after') return (clock.plan?.weeks.at(-1)?.cycle ?? 1) + 1;
   return clock?.plan?.weeks[0]?.cycle ?? 1;
 }
+
+// ---- P-01: today at a glance (top-bar chip) and time formatting ----
+export const fmtMinutes = (m) => { const t = Math.round(m); return t < 60 ? `${t} min` : `${Math.floor(t / 60)} h${t % 60 ? ` ${String(t % 60).padStart(2, '0')}` : ''}`; };
+export const blockHours = (day, block) => (day === 'Sun' ? SUNDAY_HOURS : BLOCK_HOURS[block]);
+// Today's blocks, what is ticked, time spent, and the planned time left (unticked blocks, minus time already spent on them).
+export function todayStatus(clock, ticks, sessions, minutesSpent) {
+  if (clock?.phase !== 'during') return null;
+  const tick = tickId(clock.week.cycle, clock.weekN, clock.dayName);
+  const keys = clock.dayName === 'Sun' ? ['study'] : ['study', 'produce', 'records'];
+  const done = keys.filter((k) => ticks[tick]?.[k]);
+  const spentOn = (k) => minutesSpent(sessions, (x) => x.tick === tick && x.block === k);
+  const left = keys.filter((k) => !ticks[tick]?.[k]).reduce((m, k) => m + Math.max(0, blockHours(clock.dayName, k) * 60 - spentOn(k)), 0);
+  return { tick, keys, done: done.length, total: keys.length, spent: minutesSpent(sessions, (x) => x.tick === tick), left, next: keys.find((k) => !ticks[tick]?.[k]) ?? null };
+}

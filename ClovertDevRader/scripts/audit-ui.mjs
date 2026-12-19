@@ -30,7 +30,7 @@ const CHROME = [
 if (!CHROME) { console.error('No Chrome or Edge found. Set CHROME_PATH.'); process.exit(2); }
 
 const ROUTES = ['dashboard', 'planner', 'planner/3', 'archive/schedule/public-ai-to-reality-02-responsive', 'why', 'ideas/public-ai-to-reality-01-hierarchy-review', 'gaps/new', 'assessments/new/flexbox', 'curriculum', 'curriculum/D1', 'curriculum/D8', 'topics', 'topics/cycle-3', 'topics/fetch-api', 'assessments',
-  'resources', 'creators', 'projects', 'ai-lab', 'gaps', 'radar', 'evaluations', 'ideas', 'pipeline', 'archive', 'monthly', 'quarterly'];
+  'resources', 'creators', 'projects', 'ai-lab', 'gaps', 'radar', 'evaluations', 'ideas', 'pipeline', 'archive', 'monthly', 'quarterly', 'data', 'studio', 'studio/new', 'studio/new/public-ai-to-reality-01-hierarchy-review'];
 const only = arg('--only')?.split(',');
 const widths = (arg('--widths') ?? '390,768,1440').split(',').map(Number);
 const routes = only ? ROUTES.filter((r) => only.includes(r)) : ROUTES;

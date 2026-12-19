@@ -3,11 +3,22 @@
 // • Hashed assets (JS, CSS, fonts): cache first; their names change when their content does.
 // • Data (data/*.json): network first, so it is fresh when online; the last copy is used offline.
 // • /api/ is never cached (it only exists under npm run dev).
+// • P-10: on install, every file in precache.json (written by scripts/precache.mjs after each build) is cached, so all
+//   pages open offline even if never visited. VERSION is replaced per build, so a new deploy installs a new worker.
 const VERSION = 'clovert-v1';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './favicon.svg', './apple-touch-icon.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil((async () => {
+    const c = await caches.open(VERSION);
+    await c.addAll(SHELL);
+    try {
+      const { files = [] } = await (await fetch('./precache.json', { cache: 'no-store' })).json();
+      // In small batches, and one failed file never stops the rest (it is fetched on first use instead).
+      for (let i = 0; i < files.length; i += 20) await Promise.all(files.slice(i, i + 20).map((f) => c.add(f).catch(() => null)));
+    } catch { /* no precache list (dev, or an older build): pages are cached as they are visited */ }
+    await self.skipWaiting();
+  })());
 });
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== VERSION).map((k) => caches.delete(k)))).then(() => self.clients.claim()));

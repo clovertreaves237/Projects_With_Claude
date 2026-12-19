@@ -1,17 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
 import { toast } from '../components/Toaster.jsx';
-import { Badge, Empty, label } from '../components/ui.jsx';
+import { Badge, Empty, label, PageHeader, Stat, Search, CountTabs } from '../components/ui.jsx';
+import { matches } from '../lib/search.js';
 import Modal from '../components/Modal.jsx';
 import Thumbnail from '../components/Thumbnail.jsx';
 import { Md } from '../lib/md.jsx';
 import { arr } from '../lib/format.js';
+import { downloadFile, toCsv, safeName, printReport } from '../lib/export.js';
 import { createExperiment, updateExperiment, useWritable } from '../lib/api.js';
-import { markSvg } from '../../../brand/mark.mjs';
 
 // Practical project tracker (#7) and AI experiment tracker (#8): the same record type, split by `kind`.
 // Interactive: steps can be marked done, the experiment loop can be explored and filled in, and new
 // experiments created. Under `npm run dev` every change is written to records/experiments/.
-const MARK = markSvg({ id: 'lab' });
 const COPY = {
   project: {
     eyebrow: 'Build · Section 07', title: 'Projects', other: ['ai-lab', 'AI experiments'], noun: 'project',
@@ -44,52 +44,48 @@ export default function Experiments({ records, kind, reload }) {
   const allSteps = list.flatMap((e) => parseSteps(e.body));
   const doneSteps = list.reduce((n, e) => n + arr(e.steps_done).length, 0);
   const say = (msg) => { setFlash(msg); reload?.(); setTimeout(() => setFlash(null), 5000); };
+  // P-03: questions are searchable and tagged.
+  const [q, setQ] = useState('');
+  const [tag, setTag] = useState('all');
+  const tags = [...new Set(list.flatMap((e) => arr(e.tags)))].sort();
+  const shown = list.filter((e) => (tag === 'all' || arr(e.tags).includes(tag)) && matches([e.question, e.method, e.result, e.evidence, e.limitation, arr(e.tags).join(' '), arr(e.failure_types).join(' ')].join(' '), q));
 
   return (
     <>
-      {/* Hero with the brand mark */}
-      <header className="grid-paper relative mb-8 overflow-hidden rounded-3xl bg-abyss px-6 py-9 text-paper shadow-lift md:px-10">
-        <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-24 h-96 w-96 rounded-full bg-[radial-gradient(closest-side,rgb(30_58_138_/_0.60),transparent)]" />
-        <div className="relative grid grid-cols-1 items-center gap-8 lg:grid-cols-[minmax(0,1fr)_auto]">
-          <div className="max-w-3xl">
-            <p className="label-mono flex flex-wrap items-center gap-3 text-electric">{c.eyebrow}
-              <a href={`#/${c.other[0]}`} className="rounded-full px-2.5 py-0.5 text-paper/75 ring-1 ring-inset ring-white/20 hover:bg-white/10 hover:text-paper">{c.other[1]} →</a></p>
-            <h1 className="mt-3 font-display text-[clamp(2rem,7.5vw,3.25rem)] font-[650] leading-none tracking-[-0.03em]">{c.title}<span className="text-electric">.</span></h1>
-            <p className="mt-4 max-w-2xl text-[0.9375rem] leading-relaxed text-paper/75">{c.intro}</p>
-            <dl className="mt-6 flex flex-wrap gap-x-8 gap-y-3">
-              {[[list.length, kind === 'project' ? 'Projects' : 'Experiments'], [list.filter((e) => e.status === 'running').length, 'Running'], ...(allSteps.length ? [[`${doneSteps}/${allSteps.length}`, 'Steps done']] : []), [list.filter((e) => e.status === 'done').length, 'Done']].map(([n, k]) => (
-                <div key={k} className="flex flex-col-reverse"><dt className="label-mono mt-1 text-[0.625rem] text-paper/60">{k}</dt><dd className="font-display text-3xl font-[650] leading-none tabular-nums">{n}</dd></div>
-              ))}
-            </dl>
-            <button type="button" onClick={() => setCreating(true)} className="mt-7 inline-flex items-center gap-2 rounded-xl bg-electric px-4 py-2.5 text-sm font-semibold text-ink shadow-card hover:bg-electric/90">
-              <span aria-hidden="true">+</span> New {c.noun}
-            </button>
-          </div>
-          <LiveMark />
-        </div>
-      </header>
+      <PageHeader
+        eyebrow={<>{c.eyebrow}<a href={`#/${c.other[0]}`} className="whitespace-nowrap rounded-full px-2.5 py-0.5 text-paper/75 ring-1 ring-inset ring-white/20 hover:bg-white/10 hover:text-paper">{c.other[1]} →</a></>}
+        title={c.title}
+        aside={<>
+          <Stat n={list.length} k={kind === 'project' ? 'Projects' : 'Experiments'} />
+          <Stat n={list.filter((e) => e.status === 'running').length} k="Running" />
+          {allSteps.length > 0 && <span title="Steps done: plan steps of every project here marked done, out of all steps in their plans. Mark a step done on its project card."><Stat n={`${doneSteps}/${allSteps.length}`} k="Steps done" /></span>}
+          <Stat n={list.filter((e) => e.status === 'done').length} k="Done" />
+          <button type="button" onClick={() => setCreating(true)} className="self-center whitespace-nowrap rounded-xl bg-electric px-4 py-2.5 text-sm font-semibold text-ink shadow-card hover:bg-electric/90">
+            <span aria-hidden="true">+ </span>New {c.noun}
+          </button>
+        </>}>
+        {c.intro}
+      </PageHeader>
 
-      {list.length ? (
-        <div className="space-y-8">{list.map((e) => <ExperimentCard key={e.slug} e={e} records={records} writable={writable} say={say} />)}</div>
+      {list.length > 0 && <Insights list={list} records={records} noun={c.noun} />}
+
+      {list.length > 1 && (
+        <section aria-label="Find a question" className="mb-6 rounded-2xl border border-line bg-white p-4 shadow-card">
+          <Search value={q} onChange={setQ} placeholder={`Search every ${c.noun}'s question, method, result and tags`} labelText={`Search ${c.noun}s`} count={shown.length} />
+          {tags.length > 0 && <div className="mt-3"><CountTabs labelText="Tag" options={['all', ...tags]} value={tag} onChange={setTag} render={(t) => (t === 'all' ? 'All' : t)} counts={Object.fromEntries([['all', list.length], ...tags.map((t) => [t, list.filter((e) => arr(e.tags).includes(t)).length])])} /></div>}
+          <p className="mt-3 text-xs text-muted" aria-live="polite">Showing <b className="text-ink">{shown.length}</b> of {list.length}</p>
+        </section>
+      )}
+
+      {list.length ? (shown.length ? (
+        <div className="space-y-8">{shown.map((e) => <ExperimentCard key={e.slug} e={e} records={records} writable={writable} say={say} />)}</div>
+      ) : <Empty title="No question matches">Clear the search or pick another tag.</Empty>
       ) : (
         <Empty title={`No ${c.noun}s yet`} icon="◇">Start one with <button type="button" onClick={() => setCreating(true)} className="font-semibold text-navy underline">New {c.noun}</button>.</Empty>
       )}
 
       {creating && <NewExperiment kind={kind} records={records} writable={writable} onClose={() => setCreating(false)} onDone={(m) => { setCreating(false); say(m); }} />}
     </>
-  );
-}
-
-// The CLOVERT mark with a live radar sweep behind it.
-function LiveMark() {
-  return (
-    <div aria-hidden="true" className="relative mx-auto h-52 w-52 sm:h-60 sm:w-60">
-      <div className="absolute inset-0 rounded-full ring-1 ring-white/10" />
-      <div className="absolute inset-[12%] rounded-full ring-1 ring-white/10" />
-      <div className="sweep-beam absolute inset-0 animate-sweep rounded-full" style={{ background: 'conic-gradient(from 0deg, transparent 0deg 300deg, rgb(251 191 36 / 0.05) 310deg, rgb(251 191 36 / 0.35) 360deg)' }} />
-      <span className="absolute inset-[22%] block drop-shadow-[0_18px_40px_rgb(251_191_36_/_0.2)] [&>svg]:h-full [&>svg]:w-full" dangerouslySetInnerHTML={{ __html: MARK }} />
-      <span className="ping absolute right-[18%] top-[30%] h-3 w-3 rounded-full bg-electric" />
-    </div>
   );
 }
 
@@ -107,34 +103,62 @@ function ExperimentCard({ e, records, writable, say }) {
     try { await updateExperiment(e.slug, patch); say(msg); return true; } catch (err) { setError(err.message); return false; } finally { setBusy(false); }
   };
 
+  const ex = (type) => exportExperiment(e, type, { steps, done, topics });
+
   return (
     <article className="overflow-hidden rounded-3xl border border-line bg-white shadow-card">
-      <header className="border-b border-line p-6 md:p-8">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="flex flex-wrap gap-2"><Badge tone="navy">{label(e.kind)}</Badge>{topics.length > 0 && <Badge>{topics.length} topics</Badge>}</p>
+      {/* Question on the left; status, facts and exports on the right, so the row uses its width. */}
+      <header className="grid grid-cols-1 gap-6 border-b border-line p-6 md:p-8 lg:grid-cols-[minmax(0,1fr)_17rem]">
+        <div className="min-w-0">
+          <p className="flex flex-wrap gap-2"><Badge tone="navy">{label(e.kind)}</Badge></p>
+          <h2 className="measure mt-3 font-display text-section font-[600] tracking-tight">{e.question}</h2>
+          <Tags e={e} busy={busy} onSave={(tags) => save({ tags }, 'Tags saved.')} />
+          <Outcome e={e} values={records.values} busy={busy} onSave={(patch, m) => save(patch, m)} />
+          <QuestionGaps e={e} records={records} />
+          {error && <p role="alert" className="mt-3 rounded-xl border border-critical/30 bg-critical/5 px-3 py-2 text-sm text-critical">{error}</p>}
+        </div>
+        <aside className="space-y-4 lg:border-l lg:border-line lg:pl-6">
           <div role="radiogroup" aria-label="Status" className="inline-flex rounded-xl bg-paper p-1 ring-1 ring-inset ring-line">
             {['planned', 'running', 'done'].map((s) => (
               <button key={s} type="button" role="radio" aria-checked={e.status === s} disabled={busy}
                 onClick={() => e.status !== s && save({ status: s }, `Status set to ${s}.`)}
-                className={`rounded-lg px-3 py-1 text-xs font-semibold capitalize transition-colors ${e.status === s ? (s === 'done' ? 'bg-ok text-paper' : s === 'running' ? 'bg-electric text-ink' : 'bg-navy text-paper') : 'text-muted hover:text-ink'}`}>{s}</button>
+                className={`whitespace-nowrap rounded-lg px-3 py-1 text-xs font-semibold capitalize transition-colors ${e.status === s ? (s === 'done' ? 'bg-ok text-paper' : s === 'running' ? 'bg-electric text-ink' : 'bg-navy text-paper') : 'text-muted hover:text-ink'}`}>{s}</button>
             ))}
           </div>
-        </div>
-        <h2 className="mt-4 max-w-4xl font-display text-2xl font-[600] leading-snug tracking-tight md:text-[1.75rem]">{e.question}</h2>
-        {error && <p role="alert" className="mt-3 rounded-xl border border-critical/30 bg-critical/5 px-3 py-2 text-sm text-critical">{error}</p>}
+          <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
+            {steps.length > 0 && <div><dt className="label-mono text-faint" title="Plan steps you have marked done, out of all steps in this project's plan. Saved in the record as steps_done.">Steps done</dt><dd className="mt-0.5 font-display text-card font-[650] tabular-nums">{done.size}/{steps.length}</dd></div>}
+            <div><dt className="label-mono text-faint">Topics</dt><dd className="mt-0.5 font-display text-card font-[650] tabular-nums">{topics.length}</dd></div>
+            <div className="col-span-2"><dt className="label-mono text-faint">Saved in</dt><dd className="mt-0.5 truncate font-mono text-xs text-muted" title={e.file}>{e.file}</dd></div>
+          </dl>
+          <div>
+            <p className="label-mono text-faint">Export</p>
+            <p className="mt-1.5 flex flex-wrap gap-1.5">
+              {[['pdf', 'PDF'], ['csv', 'CSV'], ['md', 'Markdown'], ['txt', 'Text']].map(([k, t]) => (
+                <button key={k} type="button" onClick={() => ex(k)} className="rounded-lg px-2.5 py-1 text-xs font-semibold text-navy ring-1 ring-inset ring-line hover:ring-navy/40">{t}</button>
+              ))}
+            </p>
+          </div>
+        </aside>
       </header>
 
-      {steps.length > 0 && <Stepper steps={steps} done={done} next={nextStep} busy={busy}
-        onToggle={(n) => save({ steps_done: done.has(n) ? [...done].filter((x) => x !== n) : [...done, n] }, done.has(n) ? `Step ${n} marked not done.` : `Step ${n} done.`)} />}
+      {steps.length > 0 && <Stepper steps={steps} done={done} next={nextStep} busy={busy} log={e.steps_log ?? {}}
+        onToggle={(n) => save({ steps_done: done.has(n) ? [...done].filter((x) => x !== n) : [...done, n].sort((a, b) => a - b) }, done.has(n) ? `Step ${n} marked not done.` : `Step ${n} done.`)} />}
 
-      <LoopExplorer e={e} records={records} busy={busy} onSave={(k, v) => save({ [k]: v }, `${label(k)} saved.`)} />
-
-      {topics.length > 0 && (
-        <div className="border-t border-line px-6 py-5 md:px-8">
-          <p className="label-mono text-faint">Topics it trains</p>
-          <p className="mt-2 flex flex-wrap gap-1.5">{topics.map((t) => <a key={t.slug} href={`#/topics/${t.slug}`} className="inline-flex transition-transform hover:-translate-y-0.5"><Badge tone="navy">{t.name}</Badge></a>)}</p>
-        </div>
-      )}
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_17rem]">
+        <LoopExplorer e={e} records={records} busy={busy} onSave={(k, v) => save({ [k]: v }, `${label(k)} saved.`)} />
+        {topics.length > 0 && (
+          <div className="border-t border-line px-6 py-5 md:px-8 lg:border-l lg:border-t-0 lg:py-8 lg:pl-6">
+            <p className="label-mono text-faint">Topics it trains · {topics.length}</p>
+            <ul className="mt-3 space-y-1.5 text-sm">{topics.slice(0, 6).map((t) => <li key={t.slug}><a href={`#/topics/${t.slug}`} className="text-navy hover:underline">{t.name}</a></li>)}</ul>
+            {topics.length > 6 && (
+              <details className="mt-1.5 text-sm">
+                <summary className="cursor-pointer text-xs font-semibold text-muted hover:text-ink">{topics.length - 6} more</summary>
+                <ul className="mt-1.5 space-y-1.5">{topics.slice(6).map((t) => <li key={t.slug}><a href={`#/topics/${t.slug}`} className="text-navy hover:underline">{t.name}</a></li>)}</ul>
+              </details>
+            )}
+          </div>
+        )}
+      </div>
       {e.body?.trim() && (
         <details className="group border-t border-line">
           <summary className="cursor-pointer list-none px-6 py-4 text-sm font-semibold text-navy md:px-8">
@@ -147,8 +171,83 @@ function ExperimentCard({ e, records, writable, say }) {
   );
 }
 
+// What the records say, computed in the browser from the experiment records (no backend):
+// which loop stages are usually left empty, which topics get trained most, and how they end.
+function Insights({ list, records, noun }) {
+  const n = list.length;
+  const stages = LOOP.map(([k, name]) => [name, list.filter((e) => (k === 'video_idea' ? e.video_idea : e[k])).length]);
+  const weakest = stages.slice().sort((a, b) => a[1] - b[1])[0];
+  const tally = new Map();
+  for (const e of list) for (const s of arr(e.topic)) tally.set(s, (tally.get(s) ?? 0) + 1);
+  const top = [...tally].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([s, k]) => [(records.topic ?? []).find((t) => t.slug === s)?.name ?? s, k, s]);
+  const outcomes = [['planned', 'Planned'], ['running', 'Running'], ['done', 'Done']].map(([k, t]) => [t, list.filter((e) => e.status === k).length]);
+  const verdicts = [['confirmed', 'Confirmed'], ['partly', 'Partly'], ['refuted', 'Refuted']].map(([k, t]) => [t, list.filter((e) => e.outcome === k).length]);
+  const fails = new Map(); for (const e of list) for (const f of arr(e.failure_types)) fails.set(f, (fails.get(f) ?? 0) + 1);
+  const failTop = [...fails].sort((a, b) => b[1] - a[1]);
+  return (
+    <section aria-labelledby="insights-h" className="mb-8 rounded-2xl border border-line bg-white p-5 shadow-card md:p-6">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 id="insights-h" className="font-display text-card font-[650]">What the records say</h2>
+        <span className="text-xs text-faint">Across {n} {noun}{n === 1 ? '' : 's'} · updates as you fill the loop</span>
+      </div>
+      <div className="mt-4 grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-4">
+        <div>
+          <p className="label-mono text-faint">Loop stages filled</p>
+          <ul className="mt-2 space-y-1.5">{stages.map(([name, k]) => (
+            <li key={name} className="grid grid-cols-[5.5rem_minmax(0,1fr)_2.5rem] items-center gap-2 text-xs">
+              <span className="text-muted">{name}</span>
+              <span className="h-1.5 overflow-hidden rounded-full bg-line"><span className="block h-full rounded-full bg-navy" style={{ width: `${(k / n) * 100}%` }} /></span>
+              <span className="text-right font-mono text-faint">{k}/{n}</span>
+            </li>
+          ))}</ul>
+          {weakest[1] < n && <p className="mt-2 text-xs text-muted">Most often empty: <b className="text-ink">{weakest[0]}</b>.</p>}
+        </div>
+        <div>
+          <p className="label-mono text-faint">Most-trained topics</p>
+          {top.length ? <ol className="mt-2 space-y-1.5 text-sm">{top.map(([name, k, s]) => <li key={s} className="flex justify-between gap-3"><a href={`#/topics/${s}`} className="min-w-0 truncate text-navy hover:underline">{name}</a><span className="shrink-0 font-mono text-xs text-faint">{k}</span></li>)}</ol>
+            : <p className="mt-2 text-sm text-muted">No topics linked yet.</p>}
+        </div>
+        <div>
+          <p className="label-mono text-faint">Outcomes</p>
+          <dl className="mt-2 grid grid-cols-3 gap-2">{outcomes.map(([t, k]) => <div key={t}><dt className="text-xs text-muted">{t}</dt><dd className="font-display text-stat font-[650] tabular-nums">{k}</dd></div>)}</dl>
+          <p className="mt-3 text-xs text-muted">{list.filter((e) => e.video_idea).length} of {n} feed a video.</p>
+          <dl className="mt-3 grid grid-cols-3 gap-2">{verdicts.map(([t, k]) => <div key={t}><dt className="text-xs text-muted">{t}</dt><dd className="font-display text-card font-[650] tabular-nums">{k}</dd></div>)}</dl>
+        </div>
+        <div>
+          <p className="label-mono text-faint">Failure patterns</p>
+          {failTop.length ? <ol className="mt-2 space-y-1.5 text-sm">{failTop.map(([f, k]) => <li key={f} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2"><span className="truncate">{label(f)}</span><span className="font-mono text-xs text-faint">{k}</span></li>)}</ol>
+            : <p className="mt-2 text-sm text-muted">Mark what went wrong on each {noun} (invented API, wrong spec…) and the patterns show here.</p>}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// Export one project or experiment: PDF (print dialog), CSV (opens in Excel), Markdown, plain text.
+function exportExperiment(e, type, { steps, done, topics }) {
+  const fields = LOOP.filter(([k]) => k !== 'video_idea').map(([k, n]) => [n, e[k] ?? '']);
+  const facts = [['Kind', label(e.kind)], ['Status', e.status ?? ''], ...(steps.length ? [['Steps done', `${done.size}/${steps.length}`]] : []), ['Video', e.video_idea ?? ''], ['Record', e.file]];
+  const name = `${safeName(e.slug)}-${new Date().toISOString().slice(0, 10)}`;
+  if (type === 'pdf') return printReport({ eyebrow: `${label(e.kind)} · ${e.status}`, title: e.question, sections: [
+    { heading: 'Summary', rows: facts }, ...fields.slice(1).map(([h, text]) => ({ heading: h, text })),
+    ...(steps.length ? [{ heading: 'Steps', rows: steps.map((s) => [`${done.has(s.n) ? '✓' : '○'} ${s.n}. ${s.action}`, `Week ${s.week} · done when ${s.done.replace(/`/g, '')}`]) }] : []),
+    { heading: 'Topics it trains', items: topics.map((t) => t.name) },
+  ] }, name);
+  if (type === 'csv') return downloadFile(`${name}.csv`, toCsv([
+    ['Section', 'Field', 'Value'], ...facts.map(([k, v]) => ['Summary', k, v]), ...fields.map(([k, v]) => ['Loop', k, v]),
+    ...steps.map((s) => ['Step', `${s.n}. ${s.action}`, `${done.has(s.n) ? 'done' : 'open'} · week ${s.week} · done when ${s.done.replace(/`/g, '')}`]),
+    ...topics.map((t) => ['Topic', t.slug, t.name]),
+  ]), 'text/csv');
+  const md = type === 'md';
+  const lines = [md ? `# ${e.question}` : e.question.toUpperCase(), '', ...facts.map(([k, v]) => (md ? `- **${k}:** ${v}` : `${k}: ${v}`)), '',
+    ...fields.slice(1).flatMap(([k, v]) => [md ? `## ${k}` : `${k.toUpperCase()}`, v || 'Not recorded yet', '']),
+    ...(steps.length ? [md ? '## Steps' : 'STEPS', ...steps.map((s) => `${md ? `- [${done.has(s.n) ? 'x' : ' '}]` : done.has(s.n) ? '[done]' : '[open]'} ${s.n}. ${s.action} (week ${s.week}; done when ${s.done.replace(/`/g, '')})`), ''] : []),
+    md ? '## Topics it trains' : 'TOPICS IT TRAINS', ...topics.map((t) => `- ${t.name}`), ''];
+  return downloadFile(`${name}.${type}`, lines.join('\n'), md ? 'text/markdown' : 'text/plain');
+}
+
 // A track of steps: click (or use the arrow keys) to inspect a step, then mark it done.
-function Stepper({ steps, done, next, busy, onToggle }) {
+function Stepper({ steps, done, next, busy, onToggle, log = {} }) {
   const [sel, setSel] = useState(next?.n ?? steps[0].n);
   const btns = useRef({});
   const s = steps.find((x) => x.n === sel) ?? steps[0];
@@ -168,6 +267,7 @@ function Stepper({ steps, done, next, busy, onToggle }) {
         <div>
           <p className="label-mono text-electric">{done.size} of {steps.length} steps done</p>
           <p className="mt-1 text-sm text-paper/75">{next ? <>Next up: <span className="font-semibold text-paper">step {next.n}, {next.action}</span></> : 'Every step is done. Write the result and the evidence below.'}</p>
+          <p className="mt-1 text-xs text-paper/55">Steps done counts the plan steps you have marked done. Mark a step done once its "done when" is true; it is saved in this record.</p>
         </div>
       </div>
 
@@ -207,8 +307,8 @@ function Stepper({ steps, done, next, busy, onToggle }) {
       {/* The selected step */}
       <div key={s.n} className="mt-6 grid grid-cols-1 gap-4 rounded-2xl border border-white/10 bg-white/[0.05] p-5 animate-rise md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
         <div>
-          <p className="label-mono text-electric">Step {s.n} · week {s.week}{done.has(s.n) ? ' · done' : ''}</p>
-          <p className="mt-1 font-display text-xl font-[650]">{s.action}</p>
+          <p className="label-mono text-electric">Step {s.n} · week {s.week}{done.has(s.n) ? ` · done${log[s.n] ? ` ${new Date(log[s.n]).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}` : ''}` : ''}</p>
+          <p className="mt-1 font-display text-card font-[650]">{s.action}</p>
           {s.done !== '—' && <p className="mt-2 text-sm leading-relaxed text-paper/75"><span className="label-mono mr-2 text-paper/60">Done when</span>{s.done.replace(/`/g, '')}</p>}
         </div>
         <div className="flex flex-wrap gap-2">
@@ -291,7 +391,7 @@ function LoopExplorer({ e, records, busy, onSave }) {
           </div>
         ) : (
           <>
-            {e[k] ? <p className="mt-2 text-[0.9375rem] leading-relaxed">{e[k]}</p> : <p className="mt-2 text-sm italic text-faint">Not recorded yet.</p>}
+            {e[k] ? <p className="measure mt-2 text-body">{e[k]}</p> : <p className="mt-2 text-sm italic text-faint">Not recorded yet.</p>}
             <button type="button" onClick={() => { setDraft(e[k] ?? ''); setEditing(true); setPlaying(false); }} className="mt-3 rounded-lg px-3 py-1.5 text-xs font-semibold text-navy ring-1 ring-inset ring-line hover:ring-navy/40">{e[k] ? 'Edit' : `Write the ${name.toLowerCase()}`}</button>
           </>
         )}
@@ -355,5 +455,59 @@ function NewExperiment({ kind, records, writable, onClose, onDone }) {
         {error && <p role="alert" className="rounded-xl border border-critical/30 bg-critical/5 px-3 py-2 text-sm text-critical">{error}</p>}
       </form>
     </Modal>
+  );
+}
+
+// P-03 tags on a question: shown as chips; add one with Enter, remove with its ×.
+function Tags({ e, busy, onSave }) {
+  const [v, setV] = useState('');
+  const tags = arr(e.tags);
+  const add = () => { const t = v.trim().toLowerCase(); if (t && !tags.includes(t)) onSave([...tags, t]); setV(''); };
+  return (
+    <div className="mt-3 flex flex-wrap items-center gap-1.5">
+      {tags.map((t) => <span key={t} className="inline-flex items-center gap-1 rounded-full bg-navy-50 px-2 py-0.5 text-xs font-semibold text-navy">#{t}<button type="button" disabled={busy} onClick={() => onSave(tags.filter((x) => x !== t))} className="grid h-4 w-4 place-items-center rounded-full hover:bg-white" aria-label={`Remove tag ${t}`}>×</button></span>)}
+      <label className="inline-flex items-center"><span className="sr-only">Add a tag</span>
+        <input value={v} onChange={(ev) => setV(ev.target.value)} onKeyDown={(ev) => { if (ev.key === 'Enter') { ev.preventDefault(); add(); } }} onBlur={() => v.trim() && add()} placeholder="+ tag" maxLength={30} disabled={busy}
+          className="w-20 rounded-full border border-dashed border-line bg-transparent px-2 py-0.5 text-xs focus:w-32 focus:border-navy/40 focus:outline-none" />
+      </label>
+    </div>
+  );
+}
+
+// P-04 how it ended, and what went wrong (for patterns across experiments).
+function Outcome({ e, values, busy, onSave }) {
+  const fails = arr(e.failure_types);
+  return (
+    <div className="mt-4 space-y-2">
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="label-mono text-faint">Outcome</span>
+        <div role="radiogroup" aria-label="Outcome" className="inline-flex rounded-lg bg-paper p-0.5 ring-1 ring-inset ring-line">
+          {[['', 'Not yet'], ...values.experiment_outcome.map((o) => [o, label(o)])].map(([o, t]) => (
+            <button key={o || 'none'} type="button" role="radio" aria-checked={(e.outcome ?? '') === o} disabled={busy} onClick={() => (e.outcome ?? '') !== o && onSave({ outcome: o || null }, `Outcome: ${t.toLowerCase()}.`)}
+              className={`whitespace-nowrap rounded-md px-2.5 py-0.5 text-xs font-semibold ${(e.outcome ?? '') === o ? (o === 'refuted' ? 'bg-critical text-paper' : o === 'confirmed' ? 'bg-ok text-paper' : 'bg-navy text-paper') : 'text-muted hover:text-ink'}`}>{t}</button>
+          ))}
+        </div>
+      </div>
+      <details className="text-sm" open={fails.length > 0}>
+        <summary className="cursor-pointer text-xs font-semibold text-muted hover:text-ink">What went wrong{fails.length ? ` · ${fails.length}` : ''}</summary>
+        <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label="Failure types">
+          {values.failure_type.map((f) => { const on = fails.includes(f); return (
+            <button key={f} type="button" aria-pressed={on} disabled={busy} onClick={() => onSave({ failure_types: on ? fails.filter((x) => x !== f) : [...fails, f] }, 'Failure types saved.')}
+              className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset ${on ? 'bg-critical/10 text-critical ring-critical/40' : 'text-muted ring-line hover:text-ink'}`}>{label(f)}</button>); })}
+        </div>
+      </details>
+    </div>
+  );
+}
+
+// P-03 gaps found while answering this question, and a shortcut to log one.
+function QuestionGaps({ e, records }) {
+  const gaps = (records.gap ?? []).filter((g) => g.question === e.slug);
+  const source = arr(e.topic)[0] ?? '';
+  return (
+    <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
+      {gaps.length ? <span>Gaps it exposed: {gaps.map((g, i) => <span key={g.slug}>{i ? ', ' : ''}<a href="#/gaps" className="font-semibold text-navy hover:underline">{g.missing}</a>{g.status === 'closed' ? ' (closed)' : ''}</span>)}</span> : <span>No gaps logged from this question yet.</span>}
+      <a href={`#/gaps/new/${source}/${e.slug}`} className="font-semibold text-navy hover:underline">Log a gap from it →</a>
+    </p>
   );
 }

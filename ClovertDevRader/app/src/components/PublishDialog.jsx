@@ -5,6 +5,7 @@ import { Badge, label } from './ui.jsx';
 import { updateVideo, yamlPatch } from '../lib/api.js';
 import { fmtDate } from '../lib/format.js';
 import { unlockState } from '../views/Ideas.jsx';
+import { readiness } from '../lib/ready.js';
 
 // Publish a video now, or schedule its release. The rules match the validator:
 // a public video needs all five readiness checks or investigation framing (BR-03),
@@ -29,10 +30,13 @@ export default function PublishDialog({ video: v, records, writable, initialMode
   const [error, setError] = useState(null);
   const [yaml, setYaml] = useState(null);
 
-  const ready = READY.every(([k]) => checks[k]);
-  const investigation = /investigation/i.test(v.framing ?? '');
-  const blocking = (records.gap ?? []).filter((g) => g.status === 'open' && g.severity === 'critical' && [v.topic, v.slug].includes(g.source));
-  const gateOk = visibility === 'private' || ready || investigation;
+  // The Ready rule (lib/ready.js), evaluated on the checks as ticked here. Private videos are exempt.
+  const rule = readiness({ ...v, readiness_checks: checks }, topic, records.gap ?? []);
+  const unmetRule = rule.unmet.filter((c) => c.key !== 'gaps');
+  const ready = unmetRule.length === 0;
+  const investigation = rule.investigation;
+  const blocking = rule.blocking;
+  const gateOk = visibility === 'private' || ready;
   const canPublish = gateOk && !blocking.length;
   const [unlockTone, unlockText] = unlockState(v, topic);
   const when = new Date(`${sDate}T${sTime}`);
@@ -134,13 +138,13 @@ export default function PublishDialog({ video: v, records, writable, initialMode
                 </label>
               ))}
             </div>
-            <p className={`mt-3 rounded-lg px-3 py-2 text-xs ${gateOk ? 'bg-ok/8 text-ok' : 'bg-electric-50 text-ink'}`}>
-              {visibility === 'private' ? 'Private videos can go out at any time.'
-                : ready ? 'All five checks pass: this can be published as teaching.'
-                : investigation ? 'Framed as an investigation, so it can go out as learning in public (TP-04).'
-                : mode === 'schedule' ? 'You can schedule it now. All five checks must pass before it is published.'
-                : 'A public video needs all five checks first (BR-03).'}
-            </p>
+            <div className={`mt-3 rounded-lg px-3 py-2 text-xs ${gateOk ? 'bg-ok/8 text-ok' : 'bg-electric-50 text-ink'}`}>
+              <p>{visibility === 'private' ? 'Private videos can go out at any time.'
+                : ready ? (investigation ? 'Framed as an investigation: it can go out as learning in public (TP-04).' : 'Ready: the topic level is reached and all five checks pass.')
+                : mode === 'schedule' ? 'You can schedule it now; it must be Ready before it is published.'
+                : 'A public video must be Ready before it is published (BR-03). Still missing:'}</p>
+              {visibility === 'public' && !ready && <ul className="mt-1 list-disc pl-4">{unmetRule.map((c) => <li key={c.key}>{c.text}</li>)}</ul>}
+            </div>
             {blocking.length > 0 && (
               <div role="alert" className="mt-2 rounded-lg bg-critical/8 px-3 py-2 text-xs text-critical">
                 <p className="font-semibold">Blocked by open critical gap{blocking.length > 1 ? 's' : ''} (BR-04):</p>

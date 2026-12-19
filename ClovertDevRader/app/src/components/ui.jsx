@@ -2,7 +2,8 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { label } from '../lib/format.js';
 import { markSvg } from '../../../brand/mark.mjs';
-export { label };
+import RadarMark from './RadarMark.jsx';
+export { label, RadarMark };
 
 // Every page opens with the same dark brand band: mark + eyebrow, title, one sentence, the page's numbers.
 // Components inside the band (Stat, buttons) switch to their on-dark look through this context and .page-band CSS.
@@ -10,17 +11,20 @@ export const OnDark = createContext(false);
 const MARK = markSvg({ id: 'band' });
 export const MarkIcon = ({ className = 'h-5 w-5' }) => <span aria-hidden="true" className={`block shrink-0 [&>svg]:h-full [&>svg]:w-full ${className}`} dangerouslySetInnerHTML={{ __html: MARK }} />;
 
-export function PageHeader({ eyebrow, title, children, aside }) {
+// Layout (same on every page): eyebrow, title, one short paragraph, then the page's numbers and actions
+// in one row underneath; the animated radar mark sits on the right from 640 px up (radar={false} hides it).
+export function PageHeader({ eyebrow, title, children, aside, radar = true }) {
   return (
     <header className="page-band grid-paper relative mb-8 overflow-hidden rounded-3xl bg-abyss px-6 py-7 text-paper shadow-lift md:px-8 md:py-8">
       <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-[radial-gradient(closest-side,rgb(30_58_138_/_0.50),transparent)]" />
-      <div className="relative flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
+      <div className="relative flex items-center justify-between gap-8">
         <div className="min-w-0 max-w-3xl">
-          {eyebrow && <p className="label-mono flex items-center gap-2.5 text-electric"><MarkIcon />{eyebrow}</p>}
-          <h1 className="mt-3 font-display text-[clamp(1.75rem,6vw,2.625rem)] font-[650] leading-[1.06] tracking-[-0.025em]">{title}</h1>
-          {children && <p className="mt-3 text-[0.9375rem] leading-relaxed text-paper/75">{children}</p>}
+          {eyebrow && <p className="label-mono flex flex-wrap items-center gap-x-2.5 gap-y-2 text-electric"><MarkIcon className={`h-5 w-5 ${radar ? 'sm:hidden' : ''}`} />{eyebrow}</p>}
+          <h1 className="mt-3 font-display text-page font-[650] tracking-[-0.02em]">{title}</h1>
+          {children && <p className="measure mt-3 text-body text-paper/75">{children}</p>}
+          {aside && <OnDark.Provider value={true}><div className="mt-6 flex flex-wrap items-end gap-x-8 gap-y-4">{aside}</div></OnDark.Provider>}
         </div>
-        {aside && <OnDark.Provider value={true}><div className="flex flex-wrap items-end gap-6">{aside}</div></OnDark.Provider>}
+        {radar && <RadarMark className="hidden sm:block" />}
       </div>
     </header>
   );
@@ -31,7 +35,7 @@ export function Readout({ value, children, tone = 'ink', className = '' }) {
   const color = { ink: 'text-ink', navy: 'text-navy', critical: 'text-critical', ok: 'text-ok', paper: 'text-paper', electric: 'text-electric' }[tone];
   return (
     <div className={className}>
-      <p className={`font-display text-3xl font-[650] leading-none tabular-nums tracking-tight ${color}`}>{value}</p>
+      <p className={`whitespace-nowrap font-display text-stat font-[650] tabular-nums tracking-tight ${color}`}>{value}</p>
       <p className="label-mono mt-1.5 text-faint">{children}</p>
     </div>
   );
@@ -43,7 +47,7 @@ export function Panel({ title, action, children, className = '', tone = 'white',
     <section id={id} className={`min-w-0 rounded-2xl border p-5 shadow-card ${tones[tone]} ${className}`}>
       {(title || action) && (
         <div className="mb-4 flex items-center justify-between gap-3">
-          {title && <h2 className={`font-display text-[1.0625rem] font-[650] tracking-tight ${tone === 'dark' ? 'text-paper' : 'text-ink'}`}>{title}</h2>}
+          {title && <h2 className={`font-display text-card font-[650] tracking-tight ${tone === 'dark' ? 'text-paper' : 'text-ink'}`}>{title}</h2>}
           {action}
         </div>
       )}
@@ -79,8 +83,11 @@ export function Badge({ tone = 'muted', children, title, dot = false }) {
 // Level 1–4 as four stepped bars, echoing the radar rings. The current level comes from assessments; the target is outlined.
 export function LevelMeter({ current, target, names, compact = false, dark = false }) {
   const text = current ? `L${current} ${names?.[current] ?? ''}` : null;
+  // Display only (not a control): filled bars = level reached through assessments, outlined = the target.
   return (
-    <div className="flex items-center gap-2.5" role="img" aria-label={`${current ? `Level ${current} ${names?.[current] ?? ''}, ` : ''}target level ${target ?? 'not set'}`}>
+    <div className="flex cursor-default select-none items-center gap-2.5" role="img"
+      title={`Level meter (display only). Filled: level reached through assessments${current ? ` (L${current})` : ' (none yet)'}. Outlined: target L${target ?? '–'}. Log an assessment to fill it.`}
+      aria-label={`${current ? `Level ${current} ${names?.[current] ?? ''}, ` : 'No level yet, '}target level ${target ?? 'not set'}`}>
       <div className="flex items-end gap-[3px]" aria-hidden="true">
         {[1, 2, 3, 4].map((n) => (
           <span key={n} style={{ height: 4 + n * 3 }}
@@ -88,6 +95,71 @@ export function LevelMeter({ current, target, names, compact = false, dark = fal
         ))}
       </div>
       {!compact && <span className={`font-mono text-[0.6875rem] ${dark ? 'text-paper/70' : 'text-muted'}`}>{text ? <>{text} <span aria-hidden="true">→</span> L{target ?? '–'}</> : <>Target L{target ?? '–'} {names?.[target] ?? ''}</>}</span>}
+    </div>
+  );
+}
+
+// Difficulty of studying a topic, read from its `stage` (no new data): beginner = Easy, intermediate = Moderate,
+// advanced = Hard. Three bars, filled up to the difficulty, always with the word, so it never relies on the bars alone.
+export const DIFFICULTY = {
+  beginner: { n: 1, name: 'Easy', hint: 'Quick to pick up; a good first study block.' },
+  intermediate: { n: 2, name: 'Moderate', hint: 'Needs practice: plan an exercise and a second pass.' },
+  advanced: { n: 3, name: 'Hard', hint: 'Tough but worth it: give it its own day and expect a gap or two.' },
+};
+export function Difficulty({ stage, compact = false }) {
+  const d = DIFFICULTY[stage];
+  if (!d) return null;
+  return (
+    <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap" title={`${d.name}: ${d.hint}`}>
+      <span className="flex items-end gap-[2px]" aria-hidden="true">
+        {[1, 2, 3].map((i) => <span key={i} style={{ height: 3 + i * 3 }} className={`w-[5px] rounded-[1.5px] ${i <= d.n ? (d.n === 3 ? 'bg-navy-900' : d.n === 2 ? 'bg-navy' : 'bg-navy/60') : 'bg-line'}`} />)}
+      </span>
+      <span className={`text-xs font-medium ${compact ? 'sr-only' : 'text-muted'}`}>{d.name}<span className="sr-only"> difficulty</span></span>
+    </span>
+  );
+}
+export function DifficultyLegend() {
+  return (
+    <p className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-muted">
+      <span className="label-mono text-faint">Difficulty</span>
+      {Object.values(DIFFICULTY).map((d, i) => (
+        <span key={d.name} className="inline-flex items-center gap-2 whitespace-nowrap"><Difficulty stage={Object.keys(DIFFICULTY)[i]} /><span className="text-faint">{['quick to pick up', 'needs practice', 'tough but worth it'][i]}</span></span>
+      ))}
+    </p>
+  );
+}
+
+// A compact selector with a count under each option (cycles, domains): one bordered group, never wraps;
+// it scrolls sideways on narrow screens instead. P-14: below 400 px a long one (more than four options) becomes a menu.
+// Plain text of a label that may be JSX (<span title="Frontend Foundations">D1</span> → "D1 · Frontend Foundations").
+const plain = (n) => (n === null || n === undefined || typeof n === 'boolean' ? '' : typeof n !== 'object' ? String(n) : Array.isArray(n) ? n.map(plain).join('') : `${plain(n.props?.children)}${n.props?.title ? ` · ${n.props.title}` : ''}`);
+export function CountTabs({ options, value, onChange, labelText, render = (o) => o, counts, note }) {
+  const long = options.length > 4;
+  return (
+    <div className="min-w-0">
+      <p className="label-mono mb-1.5 text-faint">{labelText}{note && <span className="ml-2 normal-case tracking-normal text-faint">{note}</span>}</p>
+      {long && (
+        <label className="block min-[400px]:hidden"><span className="sr-only">{labelText}</span>
+          <select value={String(value)} onChange={(e) => { const o = options.find((x) => String(x) === e.target.value); onChange(o ?? e.target.value); }}
+            className="w-full rounded-xl border border-line bg-white px-3 py-2 text-sm font-semibold text-ink shadow-card">
+            {options.map((o) => <option key={o} value={String(o)}>{plain(render(o))}{counts ? ` · ${counts[o] ?? 0}` : ''}</option>)}
+          </select>
+        </label>
+      )}
+      <div className={`scroll-quiet max-w-full overflow-x-auto pb-1 ${long ? 'hidden min-[400px]:block' : ''}`}>
+        <div role="group" aria-label={labelText} className="inline-flex divide-x divide-line overflow-hidden rounded-xl bg-white shadow-card ring-1 ring-inset ring-line">
+          {options.map((o) => {
+            const on = value === o;
+            return (
+              <button key={o} type="button" aria-pressed={on} onClick={() => onChange(o)}
+                className={`flex min-w-[3.25rem] flex-col items-center whitespace-nowrap px-3 py-1.5 transition-colors ${on ? 'bg-navy text-paper' : 'text-ink hover:bg-navy-50'}`}>
+                <span className="text-[0.8125rem] font-semibold leading-5">{render(o)}</span>
+                {counts && <span className={`font-mono text-[0.625rem] leading-4 ${on ? 'text-electric' : 'text-faint'}`}>{counts[o] ?? 0}</span>}
+              </button>
+            );
+          })}
+        </div>
+      </div>
     </div>
   );
 }
@@ -102,21 +174,23 @@ export function Empty({ title, children, file, icon = '◌' }) {
   return (
     <div className="rounded-2xl border border-dashed border-navy/20 bg-white/60 p-6 text-center">
       <p aria-hidden="true" className="font-display text-3xl text-navy/30">{icon}</p>
-      {title && <p className="mt-2 font-display text-lg font-[650] text-ink">{title}</p>}
+      {title && <p className="mt-2 font-display text-card font-[650] text-ink">{title}</p>}
       <div className="mx-auto mt-1 max-w-xl text-sm leading-relaxed text-muted">{children}</div>
       {file && <p className="mt-3 inline-block rounded-md bg-navy-50 px-2 py-1 font-mono text-xs text-navy-900">{file}</p>}
     </div>
   );
 }
 
-export function Chips({ options, value, onChange, labelText, render = (o) => label(o), counts }) {
+// Filter chips. A chip's text never wraps. `row` keeps all chips on one line that scrolls sideways
+// (for long sets such as cycles) instead of wrapping into a ragged second row.
+export function Chips({ options, value, onChange, labelText, render = (o) => label(o), counts, row = false }) {
   return (
-    <div role="group" aria-label={labelText} className="flex flex-wrap gap-1.5">
+    <div role="group" aria-label={labelText} className={row ? 'scroll-quiet -mx-1 flex gap-1.5 overflow-x-auto px-1 py-0.5' : 'flex flex-wrap gap-1.5'}>
       {options.map((o) => {
         const on = value === o;
         return (
           <button key={o} type="button" aria-pressed={on} onClick={() => onChange(o)}
-            className={`rounded-full px-3 py-1 text-[0.8125rem] font-medium ring-1 ring-inset transition-colors ${on ? 'bg-navy text-paper ring-navy' : 'bg-white text-muted ring-line hover:text-ink hover:ring-navy/30'}`}>
+            className={`shrink-0 whitespace-nowrap rounded-full px-3 py-1 text-[0.8125rem] font-medium ring-1 ring-inset transition-colors ${on ? 'bg-navy text-paper ring-navy' : 'bg-white text-muted ring-line hover:text-ink hover:ring-navy/30'}`}>
             {render(o)}{counts && <span className={`ml-1.5 font-mono text-[0.6875rem] ${on ? 'text-electric' : 'text-faint'}`}>{counts[o] ?? 0}</span>}
           </button>
         );
@@ -204,9 +278,9 @@ export function Stat({ n, k, tone = 'ink' }) {
     ? { ink: zero ? 'text-paper/45' : 'text-paper', critical: 'text-[#FCA5A5]', navy: 'text-electric' }[tone]
     : { ink: zero ? 'text-faint' : 'text-ink', critical: 'text-critical', navy: 'text-navy' }[tone];
   return (
-    <div className="min-w-16 text-right">
-      <p className={`font-display text-[2rem] font-[650] leading-none tabular-nums ${color}`}><CountUp value={n} /></p>
-      <p className={`label-mono mt-1.5 text-[0.625rem] ${dark ? 'text-paper/65' : 'text-faint'}`}>{k}</p>
+    <div className="min-w-14">
+      <p className={`whitespace-nowrap font-display text-stat font-[650] tabular-nums ${color}`}><CountUp value={n} /></p>
+      <p className={`label-mono mt-1.5 whitespace-nowrap text-[0.625rem] ${dark ? 'text-paper/65' : 'text-faint'}`}>{k}</p>
     </div>
   );
 }
@@ -214,9 +288,9 @@ export function Stat({ n, k, tone = 'ink' }) {
 // Section heading inside a page: same size, colour and spacing everywhere.
 export function SectionLabel({ children, aside, id }) {
   return (
-    <div className="mb-3 flex items-baseline justify-between gap-4">
-      <h2 id={id} className="font-display text-[1.125rem] font-[650] tracking-tight text-ink">{children}</h2>
-      {aside && <span className="text-xs text-faint">{aside}</span>}
+    <div className="mb-4 flex items-baseline justify-between gap-4">
+      <h2 id={id} className="font-display text-section font-[650] tracking-tight text-ink">{children}</h2>
+      {aside && <span className="shrink-0 whitespace-nowrap text-xs text-faint">{aside}</span>}
     </div>
   );
 }
@@ -227,7 +301,7 @@ export function Segmented({ options, value, onChange, labelText }) {
     <div role="group" aria-label={labelText} className="inline-flex rounded-xl bg-white p-1 shadow-card ring-1 ring-inset ring-line">
       {options.map(([v, text]) => (
         <button key={v} type="button" aria-pressed={value === v} onClick={() => onChange(v)}
-          className={`rounded-lg px-3 py-1.5 text-[0.8125rem] font-medium transition-colors ${value === v ? 'bg-navy text-paper' : 'text-muted hover:text-ink'}`}>{text}</button>
+          className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-[0.8125rem] font-medium transition-colors ${value === v ? 'bg-navy text-paper' : 'text-muted hover:text-ink'}`}>{text}</button>
       ))}
     </div>
   );

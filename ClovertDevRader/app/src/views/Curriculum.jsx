@@ -1,4 +1,7 @@
-import { PageHeader, Panel, LevelMeter, Badge, STATUS_TONE, label, Empty, ExtLink, Stat, SectionLabel, balancedCols } from '../components/ui.jsx';
+import { useState } from 'react';
+import { PageHeader, Panel, LevelMeter, Badge, STATUS_TONE, label, Empty, ExtLink, Stat, SectionLabel, Field, balancedCols } from '../components/ui.jsx';
+import Card from '../components/Card.jsx';
+import Modal from '../components/Modal.jsx';
 import PrereqMap from '../components/PrereqMap.jsx';
 import { usePlanClock, currentCycle } from '../lib/plan.js';
 
@@ -22,6 +25,8 @@ const LEVELS = [
 export default function Curriculum({ records, param }) {
   const clock = usePlanClock(records.plan);
   const cycle = currentCycle(clock);
+  const [open, setOpen] = useState(null);
+  const [level, setLevel] = useState(null);
   if (param) {
     const d = (records.domain ?? []).find((x) => x.code === param);
     return d ? <DomainPage d={d} records={records} cycle={cycle} /> : <Empty title="Domain not found">There is no domain “{param}”. <a className="text-navy underline" href="#/curriculum">Back to the curriculum</a></Empty>;
@@ -45,28 +50,40 @@ export default function Curriculum({ records, param }) {
       {/* Roadmap */}
       <section aria-labelledby="roadmap-h" className="mb-10">
         <SectionLabel id="roadmap-h" aside="From docs/roadmap.md">Roadmap · {roadmap.length} cycles of 2 weeks</SectionLabel>
-        <ol className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+        <ol className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
           {roadmap.map((c) => {
             const list = topics.filter((t) => t.cycle === c.n);
             const now = c.n === cycle;
             const done = list.length > 0 && list.every((t) => t.level_current >= t.level_target);
             return (
-              <li key={c.n} className="min-w-0">
-                <a href={`#/topics/cycle-${c.n}`} aria-current={now ? 'step' : undefined}
-                  className={`flex h-full flex-col rounded-2xl border p-4 shadow-card transition-all hover:-translate-y-0.5 hover:shadow-lift ${now ? 'border-electric bg-abyss text-paper ring-4 ring-electric/25' : 'border-line bg-white'}`}>
-                  <span className={`label-mono ${now ? 'text-electric' : 'text-faint'}`}>Cycle {c.n} · weeks {c.weeks}</span>
-                  <span className="mt-2 font-display text-[1.0625rem] font-[650] leading-snug">{c.theme}</span>
-                  <span className={`mb-4 mt-2 text-xs ${now ? 'text-paper/70' : 'text-muted'}`}>{c.flagship}</span>
-                  <span className={`mt-auto border-t pt-3 ${now ? 'border-white/10' : 'border-line'}`}>
-                    <span className="flex flex-wrap items-center gap-1">{now && <Badge tone="electric">Now</Badge>}{done && !now && <Badge tone="ok">Done</Badge>}{[...new Set(list.map((t) => t.domain))].sort().map((d) => <span key={d} className={`rounded px-1.5 font-mono text-[0.625rem] font-semibold ${now ? 'bg-white/10 text-paper' : 'bg-navy-50 text-navy'}`}>{d}</span>)}</span>
-                    <span className={`mt-2 block font-mono text-[0.6875rem] ${now ? 'text-paper/60' : 'text-faint'}`}>{list.length} topics · {c.milestone}</span>
-                  </span>
-                </a>
+              <li key={c.n} className="min-w-0" aria-current={now ? 'step' : undefined}>
+                <Card current={now} onOpen={() => setOpen(c.n)}
+                  eyebrow={`Cycle ${c.n}`}
+                  aside={now ? <Badge tone="electric">Now</Badge> : done ? <Badge tone="ok">Done</Badge> : <span className="whitespace-nowrap font-mono text-[0.6875rem] text-faint">wk {c.weeks}</span>}
+                  title={c.theme} line={c.flagship}
+                  meta={<span className="whitespace-nowrap font-mono text-xs text-faint">{list.length} topics</span>} />
               </li>
             );
           })}
         </ol>
       </section>
+
+      {open && (() => {
+        const c = roadmap.find((x) => x.n === open);
+        const list = topics.filter((t) => t.cycle === c.n);
+        const doms = [...new Set(list.map((t) => t.domain))].sort();
+        return (
+          <Modal side eyebrow={`Cycle ${c.n} · weeks ${c.weeks}${c.n === cycle ? ' · now' : ''}`} title={c.theme} onClose={() => setOpen(null)}
+            footer={<a href={`#/topics/cycle-${c.n}`} className="ml-auto rounded-xl bg-navy px-4 py-2 text-sm font-semibold text-paper hover:bg-navy-900">Open in the topic tracker →</a>}>
+            <dl className="space-y-4">
+              <Field name="Flagship work">{c.flagship}</Field>
+              <Field name="Milestone">{c.milestone}</Field>
+              <Field name="Domains">{doms.length ? <span className="flex flex-wrap gap-1.5">{doms.map((d) => <a key={d} href={`#/curriculum/${d}`} className="rounded-md bg-navy-50 px-2 py-0.5 text-xs font-semibold text-navy hover:underline">{d} · {V.domain_names[d]}</a>)}</span> : null}</Field>
+              <Field name={`Topics (${list.length})`}>{list.length ? <ul className="space-y-1.5">{list.map((t) => <li key={t.slug} className="flex items-center justify-between gap-3"><a href={`#/topics/${t.slug}`} className="text-navy hover:underline">{t.name}</a><span className="shrink-0 font-mono text-xs text-faint">target L{t.level_target ?? '–'}</span></li>)}</ul> : null}</Field>
+            </dl>
+          </Modal>
+        );
+      })()}
 
       <PrereqMap records={records} cycle={cycle} />
 
@@ -90,8 +107,8 @@ export default function Curriculum({ records, param }) {
                 <span className="mt-auto flex h-2 overflow-hidden rounded-full bg-line" aria-hidden="true">
                   {STAGES.map((s, i) => { const n = list.filter((t) => t.stage === s).length; return n ? <span key={s} style={{ flexGrow: n }} className={['bg-navy-100', 'bg-navy/60', 'bg-navy'][i]} /> : null; })}
                 </span>
-                <span className="mt-2 grid grid-cols-3 gap-2 text-xs text-muted">
-                  {STAGES.map((s) => <span key={s}><span className="block font-display text-base font-[650] text-ink">{list.filter((t) => t.stage === s).length}</span>{s}</span>)}
+                <span className="mt-2 grid grid-cols-3 gap-2 text-[0.6875rem] text-muted">
+                  {STAGES.map((s) => <span key={s} className="min-w-0"><span className="block font-display text-base font-[650] text-ink">{list.filter((t) => t.stage === s).length}</span><span className="block truncate whitespace-nowrap" title={s}>{s}</span></span>)}
                 </span>
                 <span className="mt-4 flex items-center justify-between border-t border-line pt-3 text-xs">
                   <span className="whitespace-nowrap font-mono text-faint">{list.length} topics{ev ? ` · ${ev} levelled` : ''}</span>
@@ -103,20 +120,31 @@ export default function Curriculum({ records, param }) {
         })}
       </ul>
 
-      {/* Level ladder */}
-      <h2 className="mb-3 font-display text-[1.125rem] font-[650] tracking-tight text-ink">What each level proves and unlocks</h2>
-      <section aria-label="What each level means" className="grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-line bg-line shadow-card sm:grid-cols-2 xl:grid-cols-4">
-        {LEVELS.map(([l, name, proof, unlocks, framing], i) => (
-          <div key={l} className="bg-white p-5">
-            <div className="flex items-end gap-[3px]" aria-hidden="true">{[1, 2, 3, 4].map((n) => <span key={n} style={{ height: 4 + n * 3 }} className={`w-[7px] rounded-[2px] ${n <= i + 1 ? 'bg-navy' : 'bg-line'}`} />)}</div>
-            <p className="mt-3 font-display text-xl font-[650]"><span className="text-navy">{l}</span> {name}</p>
-            <p className="mt-2 text-sm text-muted">{proof}</p>
-            <p className="label-mono mt-4 text-faint">Unlocks</p>
-            <p className="mt-1 text-sm">{unlocks}</p>
-            <p className="mt-2 font-mono text-xs text-electric-600">{framing}</p>
-          </div>
+      {/* Level ladder: name and one line; what it proves, unlocks and how to frame it are in the detail view. */}
+      <SectionLabel aside="Click a level for the details">What each level proves and unlocks</SectionLabel>
+      <ol className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        {LEVELS.map(([l, name, proof], i) => (
+          <li key={l} className="min-w-0">
+            <Card onOpen={() => setLevel(i)}
+              eyebrow={`Level ${i + 1} of 4`}
+              aside={<span className="flex items-end gap-[3px]" aria-hidden="true">{[1, 2, 3, 4].map((n) => <span key={n} style={{ height: 4 + n * 3 }} className={`w-[7px] rounded-[2px] ${n <= i + 1 ? 'bg-navy' : 'bg-line'}`} />)}</span>}
+              title={<><span className="text-navy">{l}</span> {name}</>} line={proof} />
+          </li>
         ))}
-      </section>
+      </ol>
+      {level !== null && (() => {
+        const [l, name, proof, unlocks, framing] = LEVELS[level];
+        return (
+          <Modal side eyebrow={`${l} means Level ${level + 1} of 4`} title={`Level ${level + 1}: ${name}`} onClose={() => setLevel(null)}>
+            <p className="text-sm leading-relaxed text-muted">The four levels: <b className="text-ink">L1 Awareness</b> (you can explain it), <b className="text-ink">L2 Practical</b> (you can build it alone), <b className="text-ink">L3 Engineering</b> (you can compare, test and defend it), <b className="text-ink">L4 Advanced</b> (you can analyse how browsers and frameworks do it). A level counts only after an assessment with evidence.</p>
+            <dl className="mt-5 space-y-4">
+              <Field name="What it proves">{proof}</Field>
+              <Field name="Content it unlocks">{unlocks}</Field>
+              <Field name="How to frame the video">{framing}</Field>
+            </dl>
+          </Modal>
+        );
+      })()}
     </>
   );
 }
@@ -138,12 +166,12 @@ function DomainPage({ d, records, cycle }) {
         <div className="flex flex-wrap items-start justify-between gap-6">
           <div className="max-w-3xl">
             <p className="label-mono text-electric">Domain {d.code.slice(1)} of 8 · {prio}</p>
-            <h1 className="mt-2 font-display text-[clamp(1.875rem,7vw,3.25rem)] font-[650] leading-[1.04] tracking-[-0.025em]">{d.name}</h1>
+            <h1 className="mt-2 font-display text-page font-[650] tracking-[-0.02em]">{d.name}</h1>
             <p className="mt-3 text-paper/70">{why}. {d.duration}</p>
           </div>
           <dl className="grid grid-cols-3 gap-6">
             {[[ordered.length, 'Topics'], [new Set(ordered.map((t) => t.cycle).filter(Boolean)).size, 'Cycles'], [(d.subdomains ?? []).length, 'Brief items']].map(([n, k]) => (
-              <div key={k} className="flex flex-col-reverse"><dt className="label-mono mt-1.5 text-[0.625rem] text-paper/60">{k}</dt><dd className="font-display text-3xl font-[650] leading-none">{n}</dd></div>
+              <div key={k} className="flex flex-col-reverse"><dt className="label-mono mt-1.5 text-[0.625rem] text-paper/60">{k}</dt><dd className="font-display text-stat font-[650]">{n}</dd></div>
             ))}
           </dl>
         </div>
@@ -161,7 +189,7 @@ function DomainPage({ d, records, cycle }) {
               <a href={`#/topics/${t.slug}`} className="group flex h-full gap-4 rounded-2xl border border-line bg-white p-4 shadow-card transition-all hover:-translate-y-0.5 hover:border-navy/30 hover:shadow-lift">
                 <span aria-hidden="true" className="font-display text-2xl font-[700] leading-none tabular-nums text-navy/70 group-hover:text-navy">{String(i + 1).padStart(2, '0')}</span>
                 <span className="flex min-w-0 grow flex-col">
-                  <span className="label-mono text-faint">{t.stage} · cycle {t.cycle}</span>
+                  <span className="label-mono truncate whitespace-nowrap text-faint">{t.stage} · cycle {t.cycle}</span>
                   <span className="mt-1 font-medium leading-snug group-hover:text-navy"><span className="sr-only">{i + 1}. </span>{t.name}</span>
                   <span className="mt-auto flex items-center justify-between gap-2 pt-3">
                     <LevelMeter current={t.level_current} target={t.level_target} names={V.level_names} compact />
@@ -201,11 +229,11 @@ function DomainPage({ d, records, cycle }) {
 
       {d.publish_qualification && (
         <>
-          <h2 className="mb-3 mt-8 font-display text-[1.125rem] font-[650] tracking-tight text-ink">What qualifies you to publish at each level</h2>
+          <h2 className="mb-4 mt-8 font-display text-section font-[650] tracking-tight text-ink">What qualifies you to publish at each level</h2>
           <dl className="grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-line bg-line shadow-card sm:grid-cols-2 xl:grid-cols-4">
             {['L1', 'L2', 'L3', 'L4'].map((l, i) => (
               <div key={l} className="bg-white p-5">
-                <dt className="font-display text-lg font-[650]"><span className="text-navy">{l}</span> {V.level_names[i + 1]}</dt>
+                <dt className="font-display text-card font-[650]"><span className="text-navy">{l}</span> {V.level_names[i + 1]}</dt>
                 <dd className="mt-2 text-sm text-muted">{d.publish_qualification[l]}</dd>
               </div>
             ))}

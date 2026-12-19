@@ -72,19 +72,19 @@ export default function Why({ records, inbox }) {
       <section aria-labelledby="why-h" className="grid-paper relative overflow-hidden rounded-3xl bg-abyss px-6 py-10 text-paper shadow-lift md:px-12 md:py-14">
         <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-28 h-[28rem] w-[28rem] rounded-full bg-[radial-gradient(closest-side,rgb(30_58_138_/_0.6),transparent)]" />
         <div className="relative flex items-center justify-between gap-3">
-          <p className="label-mono text-electric">The Clovert method</p>
-          <p className="rounded-full bg-white/[0.08] px-3 py-1 font-mono text-xs text-paper/85 ring-1 ring-inset ring-white/15" aria-live="polite">
+          <p className="label-mono whitespace-nowrap text-electric">The Clovert method</p>
+          <p className="whitespace-nowrap rounded-full bg-white/[0.08] px-2.5 py-1 font-mono text-[0.6875rem] sm:px-3 sm:text-xs text-paper/85 ring-1 ring-inset ring-white/15" aria-live="polite">
             <span className="text-electric">✦</span> {seen.size}/{VALUES.length} values explored
           </p>
         </div>
         <div className="relative mt-8 grid items-center gap-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
           <div className="min-w-0">
-            <h1 id="why-h" className="font-display text-[clamp(2.25rem,8.5vw,5rem)] font-[700] leading-[0.95] tracking-[-0.04em]">
+            <h1 id="why-h" className="font-display text-hero font-[700] tracking-[-0.035em]">
               {VALUES.map((x, i) => (
                 <span key={x.n} className={`block transition-colors duration-300 ${i === active ? 'text-electric' : seen.has(i) ? 'text-paper' : 'text-paper/45'}`}>{x.title.split(' ')[0]}.</span>
               ))}
             </h1>
-            <p className="mt-6 max-w-xl text-[1.0625rem] leading-relaxed text-paper/75">
+            <p className="mt-6 max-w-xl text-lead text-paper/75">
               CLOVERT REAVES is a frontend engineer learning in public, with AI as a collaborator and evidence as the standard. Clovert Dev Radar is the system behind it: every topic, source, experiment and video is a record you can open and check.
             </p>
             <div role="tablist" aria-label="The three values" className="mt-8 grid gap-2 sm:grid-cols-3">
@@ -93,7 +93,7 @@ export default function Why({ records, inbox }) {
                   onClick={() => explore(i)} onMouseEnter={() => explore(i)} onFocus={() => explore(i)}
                   className={`rounded-2xl px-4 py-3 text-left ring-1 ring-inset transition-colors ${i === active ? 'bg-electric text-ink ring-electric' : 'bg-white/[0.05] text-paper ring-white/15 hover:bg-white/10'}`}>
                   <span className={`font-mono text-xs ${i === active ? 'opacity-75' : 'text-electric'}`}>{x.n} · {x.ring}</span>
-                  <span className="mt-1 block font-display text-[1.0625rem] font-[650] leading-tight">{x.title}</span>
+                  <span className="mt-1 block font-display text-[1rem] font-[650] leading-tight">{x.title}</span>
                 </button>
               ))}
             </div>
@@ -104,7 +104,7 @@ export default function Why({ records, inbox }) {
         </div>
         <div id="value-panel" role="tabpanel" aria-labelledby={`value-tab-${active}`} key={active} className="relative mt-8 grid gap-4 rounded-2xl bg-white/[0.05] p-5 ring-1 ring-inset ring-white/10 animate-rise md:grid-cols-[minmax(0,1fr)_auto] md:items-end md:p-6">
           <div>
-            <p className="font-display text-xl font-[650] text-electric">{v.lead}</p>
+            <p className="font-display text-card font-[650] text-electric">{v.lead}</p>
             <p className="mt-2 max-w-3xl leading-relaxed text-paper/80">{v.text}</p>
           </div>
           <p className="flex flex-wrap gap-2">{v.links.map(([href, t]) => <a key={href} href={href} className="rounded-xl px-3.5 py-2 text-sm font-semibold text-paper ring-1 ring-inset ring-white/25 hover:bg-white/10">{t} →</a>)}</p>
@@ -122,8 +122,8 @@ export default function Why({ records, inbox }) {
           {inside.map(([n, k, d, href]) => (
             <li key={k} className="flex">
               <a href={href} className="group flex grow flex-col bg-white p-6 transition-colors hover:bg-navy-50 md:p-8">
-                <span className="font-display text-[clamp(2.75rem,7vw,4rem)] font-[700] leading-none tracking-[-0.04em] text-navy"><CountUp value={n} /></span>
-                <span className="mt-3 font-display text-lg font-[650]">{k}</span>
+                <span className="font-display text-stat-lg font-[700] tracking-[-0.03em] text-navy"><CountUp value={n} /></span>
+                <span className="mt-2 font-display text-card font-[650]">{k}</span>
                 <span className="mt-1 text-sm text-muted">{d}</span>
                 <span aria-hidden="true" className="mt-4 text-sm font-semibold text-navy opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">Open →</span>
               </a>
@@ -161,12 +161,12 @@ export default function Why({ records, inbox }) {
       {/* The loop */}
       <section aria-labelledby="loop" className="grid-paper rounded-3xl bg-abyss px-6 py-12 text-paper md:px-12">
         <p className="label-mono text-electric">Inside the system</p>
-        <h2 id="loop" className="mt-3 max-w-2xl font-display text-[clamp(1.625rem,5.5vw,2.5rem)] font-[650] leading-tight tracking-tight">One cycle, repeated every two weeks.</h2>
+        <h2 id="loop" className="mt-3 max-w-2xl font-display text-section font-[650] tracking-tight">One cycle, repeated every two weeks.</h2>
         <ol className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-4">
           {LOOP.map(([t, d, href, link], i) => (
             <li key={t} className="flex flex-col rounded-2xl border border-white/10 bg-white/[0.04] p-5">
-              <p className="flex items-center gap-3 font-display text-3xl font-[650] text-electric">0{i + 1}<span aria-hidden="true" className="h-px grow bg-electric/40" /></p>
-              <h3 className="mt-4 font-display text-xl font-[650]">{t}</h3>
+              <p className="flex items-center gap-3 font-display text-stat font-[650] text-electric">0{i + 1}<span aria-hidden="true" className="h-px grow bg-electric/40" /></p>
+              <h3 className="mt-4 font-display text-card font-[650]">{t}</h3>
               <p className="mt-2 grow text-sm leading-relaxed text-paper/75">{d}</p>
               <a href={href} className="mt-4 text-sm font-semibold text-electric hover:underline">{link} →</a>
             </li>
@@ -195,7 +195,7 @@ export default function Why({ records, inbox }) {
           {UNLOCK.map(([l, name, show, content, frame], i) => (
             <li key={l} className="relative overflow-hidden rounded-2xl border border-line bg-white p-5 shadow-card">
               <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-navy" style={{ opacity: 0.4 + i * 0.2 }} />
-              <p className="flex items-baseline justify-between"><span className="font-display text-3xl font-[650] text-navy">{l}</span><span className="label-mono text-faint">{name}</span></p>
+              <p className="flex items-baseline justify-between"><span className="font-display text-stat font-[650] text-navy">{l}</span><span className="label-mono text-faint">{name}</span></p>
               <dl className="mt-4 space-y-3 text-sm">
                 <div><dt className="label-mono text-faint">Shown by</dt><dd className="mt-1 leading-relaxed">{show}</dd></div>
                 <div><dt className="label-mono text-faint">Unlocks</dt><dd className="mt-1 leading-relaxed">{content}</dd></div>
@@ -209,7 +209,7 @@ export default function Why({ records, inbox }) {
       {/* Getting started */}
       <section aria-labelledby="start-h" className="rounded-3xl border border-line bg-white px-6 py-12 shadow-card md:px-12">
         <p className="label-mono text-navy">Getting started</p>
-        <h2 id="start-h" className="mt-3 max-w-3xl font-display text-[clamp(1.75rem,6vw,3rem)] font-[700] leading-[1.02] tracking-[-0.03em]">Three steps to your first evidence.</h2>
+        <h2 id="start-h" className="mt-3 max-w-3xl font-display text-section font-[700] tracking-[-0.02em]">Three steps to your first evidence.</h2>
         <ol className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-3">
           {[
             ['Set your start date', 'The planner lays out every day of the first two weeks.', '#/planner', 'Open the planner'],
@@ -218,13 +218,13 @@ export default function Why({ records, inbox }) {
           ].map(([t, d, href, link], i) => (
             <li key={t} className="flex flex-col rounded-2xl bg-paper p-5">
               <span className="grid h-9 w-9 place-items-center rounded-full bg-navy font-mono text-sm font-bold text-electric">{i + 1}</span>
-              <h3 className="mt-4 font-display text-lg font-[650]">{t}</h3>
+              <h3 className="mt-4 font-display text-card font-[650]">{t}</h3>
               <p className="mt-1 grow text-sm leading-relaxed text-muted">{d}</p>
               <a href={href} className="mt-4 text-sm font-semibold text-navy hover:underline">{link} →</a>
             </li>
           ))}
         </ol>
-        <p className="mt-10 border-t border-line pt-6 font-display text-[clamp(1.25rem,4vw,1.75rem)] font-[650] leading-snug">
+        <p className="mt-10 border-t border-line pt-6 font-display text-card font-[650] leading-snug md:text-section">
           Understand the technology. Challenge the output. <span className="text-electric-600">Engineer the experience.</span>
         </p>
       </section>
@@ -236,7 +236,7 @@ function Eyebrow({ id, kicker, children }) {
   return (
     <div className="max-w-3xl">
       <p className="label-mono flex items-center gap-2 text-navy"><span aria-hidden="true" className="h-1.5 w-1.5 rotate-45 bg-electric" />{kicker}</p>
-      <h2 id={id} className="mt-2 font-display text-[clamp(1.75rem,6vw,3rem)] font-[700] leading-[1.02] tracking-[-0.03em]">{children}</h2>
+      <h2 id={id} className="mt-2 font-display text-section font-[700] tracking-[-0.02em]">{children}</h2>
     </div>
   );
 }

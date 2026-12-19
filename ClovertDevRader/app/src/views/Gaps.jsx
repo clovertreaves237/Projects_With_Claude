@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { toast } from '../components/Toaster.jsx';
 import { createPortal } from 'react-dom';
-import { PageHeader, Badge, Chips, Empty, label } from '../components/ui.jsx';
+import { PageHeader, Badge, Chips, Empty, label, Stat, SectionLabel } from '../components/ui.jsx';
 import { fmtDate } from '../lib/format.js';
 import { createGap, updateGap, useWritable, gapMarkdown, gapSlug, download } from '../lib/api.js';
 
@@ -17,11 +17,49 @@ const TYPE_HINT = {
   production: 'Recording, editing or audio problem',
 };
 
+// Closing target, counted from date_opened: a critical gap blocks publishing, so it gets a week;
+// any other gap gets one two-week cycle. Derived here, not stored. The numbers are a setting: gap_target_days in
+// schema/values.yaml (P-06); these are the defaults when it is missing.
+export const TARGET_DAYS = { critical: 7, default: 14 };
+const DAY = 86_400_000;
+const dayOf = (s) => { const [y, m, d] = String(s).slice(0, 10).split('-').map(Number); return new Date(y, m - 1, d); };
+export function gapAge(g, now = new Date()) {
+  if (!g.date_opened) return null;
+  const opened = dayOf(g.date_opened);
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const target = TARGET_DAYS[g.severity] ?? TARGET_DAYS.default;
+  const due = new Date(opened.getTime() + target * DAY);
+  if (g.status === 'closed') return { closed: true, took: g.date_closed ? Math.max(0, Math.round((dayOf(g.date_closed) - opened) / DAY)) : null, target };
+  const age = Math.max(0, Math.round((today - opened) / DAY));
+  return { age, target, due, left: target - age, overdue: age > target };
+}
+
+function Ageing({ g }) {
+  const a = gapAge(g);
+  if (!a) return null;
+  if (a.closed) return <p className="text-xs text-ok">{a.took === null ? 'Closed' : `Closed in ${a.took} day${a.took === 1 ? '' : 's'}`}{a.took !== null && a.took <= a.target ? ', within the target' : ''}</p>;
+  const pct = Math.min(100, (a.age / a.target) * 100);
+  return (
+    <div className="min-w-0">
+      <div className="flex items-baseline justify-between gap-3 text-xs">
+        <span className={a.overdue ? 'font-semibold text-critical' : 'text-muted'}>Open {a.age} day{a.age === 1 ? '' : 's'}</span>
+        <span className={`whitespace-nowrap ${a.overdue ? 'font-semibold text-critical' : a.left <= 2 ? 'text-electric-600' : 'text-faint'}`}>
+          {a.overdue ? `${-a.left} day${a.left === -1 ? '' : 's'} past target` : a.left === 0 ? 'Target is today' : `Close by ${fmtDate(a.due, { day: 'numeric', month: 'short' })} · ${a.left} left`}
+        </span>
+      </div>
+      <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-line" role="progressbar" aria-valuemin={0} aria-valuemax={a.target} aria-valuenow={Math.min(a.age, a.target)} aria-label={`Gap age against its ${a.target}-day closing target`}>
+        <div className={`h-full rounded-full ${a.overdue ? 'bg-critical' : a.left <= 2 ? 'bg-electric' : 'bg-navy'}`} style={{ width: `${pct}%` }} />
+      </div>
+    </div>
+  );
+}
+
 export default function Gaps({ records, param, reload }) {
+  Object.assign(TARGET_DAYS, records.values?.gap_target_days ?? {});
   const V = records.values;
   const writable = useWritable();
   const [show, setShow] = useState('open');
-  const [dialog, setDialog] = useState(() => (param?.startsWith('new') ? { mode: 'new', source: param.split('/')[1] ?? '' } : null));
+  const [dialog, setDialog] = useState(() => (param?.startsWith('new') ? { mode: 'new', source: param.split('/')[1] ?? '', question: param.split('/')[2] ?? '' } : null));
   const setFlash = (m) => m && toast(m);
   const all = records.gap ?? [];
   const topics = new Map((records.topic ?? []).map((t) => [t.slug, t]));
@@ -30,6 +68,7 @@ export default function Gaps({ records, param, reload }) {
     .sort((a, b) => (a.severity === 'critical' ? -1 : 1) - (b.severity === 'critical' ? -1 : 1) || String(b.date_opened).localeCompare(String(a.date_opened)));
   const counts = { open: all.filter((g) => g.status === 'open').length, closed: all.filter((g) => g.status === 'closed').length, all: all.length };
   const byType = Object.fromEntries(V.gap_type.map((t) => [t, all.filter((g) => g.gap_type === t && g.status === 'open').length]));
+  const overdue = all.filter((g) => gapAge(g)?.overdue).length;
 
   const close = () => { setDialog(null); if (param) window.history.replaceState(null, '', '#/gaps'); };
   const done = (msg) => { close(); setFlash(msg); reload?.(); setTimeout(() => setFlash(null), 5000); };
@@ -37,19 +76,29 @@ export default function Gaps({ records, param, reload }) {
   return (
     <>
       <PageHeader eyebrow="Build · Section 09" title="Gap register"
-        aside={<button type="button" onClick={() => setDialog({ mode: 'new', source: '' })}
-          className="inline-flex items-center gap-2 rounded-xl bg-navy px-4 py-2.5 text-sm font-semibold text-paper shadow-card hover:bg-navy-900">
-          <span aria-hidden="true" className="text-electric">+</span> Log a gap</button>}>
+        aside={<>
+          <Stat n={counts.open} k="Open" />
+          <Stat n={all.filter((g) => g.status === 'open' && g.severity === 'critical').length} k="Critical" tone={all.some((g) => g.status === 'open' && g.severity === 'critical') ? 'critical' : 'ink'} />
+          <Stat n={overdue} k="Past target" tone={overdue ? 'critical' : 'ink'} />
+          <Stat n={counts.closed} k="Closed" />
+          <button type="button" onClick={() => setDialog({ mode: 'new', source: '' })}
+            className="inline-flex items-center gap-2 self-center whitespace-nowrap rounded-xl bg-navy px-4 py-2.5 text-sm font-semibold text-paper shadow-card hover:bg-navy-900">
+            <span aria-hidden="true" className="text-electric">+</span> Log a gap</button>
+        </>}>
         What you can't do yet, written down. Log gaps after every exercise and video. A critical gap blocks publishing of its own topic only, and a gap closes only when its closing evidence is recorded.
       </PageHeader>
 
-      <section aria-label="Open gaps by type" className="mb-6 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line shadow-card sm:grid-cols-3 lg:grid-cols-6">
-        {V.gap_type.map((t) => (
-          <div key={t} className="bg-white p-4">
-            <p className={`font-display text-3xl font-[650] leading-none tabular-nums ${byType[t] ? 'text-navy' : 'text-faint'}`}>{byType[t]}</p>
-            <p className="label-mono mt-2 text-faint">{t}</p>
-          </div>
-        ))}
+      <section aria-labelledby="bytype-h" className="mb-6">
+        <SectionLabel id="bytype-h" aside={`Open gaps only · targets: critical ${TARGET_DAYS.critical} days, others ${TARGET_DAYS.default}`}>Open gaps by type</SectionLabel>
+        <ul className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line shadow-card sm:grid-cols-3 lg:grid-cols-6">
+          {V.gap_type.map((t) => (
+            <li key={t} className="bg-white p-4" title={TYPE_HINT[t]}>
+              <p className={`font-display text-stat font-[650] tabular-nums ${byType[t] ? 'text-navy' : 'text-faint'}`}>{byType[t]}</p>
+              <p className="label-mono mt-2 truncate text-faint">{t}</p>
+              <p className="mt-1 line-clamp-2 text-xs text-muted">{TYPE_HINT[t]}</p>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <div className="mb-4"><Chips labelText="Filter gaps" options={['open', 'closed', 'all']} value={show} onChange={setShow} counts={counts} /></div>
@@ -67,18 +116,21 @@ export default function Gaps({ records, param, reload }) {
                       <Badge tone={crit ? 'critical' : 'muted'} dot>{g.severity}</Badge><Badge>{label(g.gap_type)}</Badge>
                       <Badge tone={g.status === 'closed' ? 'ok' : 'muted'}>{g.status}</Badge>
                     </div>
-                    <p className="mt-2 font-display text-lg font-[650] leading-snug">{g.missing}</p>
+                    <p className="mt-2 font-display text-card font-[650]">{g.missing}</p>
                     {g.why_it_matters && <p className="mt-1 text-sm text-muted">{g.why_it_matters}</p>}
-                    <p className="mt-2 text-xs text-faint">From <a href={topics.has(g.source) ? `#/topics/${g.source}` : '#/pipeline'} className="text-navy underline decoration-navy/30 underline-offset-2 hover:decoration-navy">{src?.name ?? src?.title ?? g.source}</a>{g.date_opened ? ` · opened ${fmtDate(g.date_opened)}` : ''}{g.date_closed ? ` · closed ${fmtDate(g.date_closed)}` : ''}</p>
+                    <p className="mt-2 text-xs text-faint">From <a href={topics.has(g.source) ? `#/topics/${g.source}` : '#/pipeline'} className="text-navy underline decoration-navy/30 underline-offset-2 hover:decoration-navy">{src?.name ?? src?.title ?? g.source}</a>{g.question && (() => { const ex = (records.experiment ?? []).find((x) => x.slug === g.question); return ex ? <> · question: <a href={`#/${ex.kind === 'project' ? 'projects' : 'ai-lab'}`} className="text-navy underline decoration-navy/30 underline-offset-2 hover:decoration-navy">{ex.question}</a></> : null; })()}{g.date_opened ? ` · opened ${fmtDate(g.date_opened)}` : ''}{g.date_closed ? ` · closed ${fmtDate(g.date_closed)}` : ''}</p>
                   </div>
                   <div><p className="label-mono text-faint">Corrective exercise</p><p className="mt-1 text-sm">{g.corrective_exercise || <span className="italic text-faint">Add one when you edit the gap</span>}</p></div>
                   <div><p className="label-mono text-faint">Evidence to close</p><p className={`mt-1 text-sm ${g.closing_evidence ? '' : 'italic text-faint'}`}>{g.closing_evidence || 'Recorded when the gap closes'}</p></div>
                 </div>
-                <div className="mt-4 flex flex-wrap gap-2 border-t border-line pt-3">
+                <div className="mt-4 grid grid-cols-1 items-center gap-3 border-t border-line pt-3 sm:grid-cols-[minmax(0,1fr)_auto]">
+                  <Ageing g={g} />
+                  <div className="flex flex-wrap gap-2">
                   <button type="button" onClick={() => setDialog({ mode: 'edit', gap: g })} className="rounded-lg px-3 py-1.5 text-sm font-semibold text-navy ring-1 ring-inset ring-line hover:ring-navy/40">Edit</button>
                   {g.status === 'open'
                     ? <button type="button" onClick={() => setDialog({ mode: 'close', gap: g })} className="rounded-lg bg-ok px-3 py-1.5 text-sm font-semibold text-paper hover:bg-ok/90">Close with evidence</button>
                     : <button type="button" onClick={() => setDialog({ mode: 'reopen', gap: g })} className="rounded-lg px-3 py-1.5 text-sm font-semibold text-muted ring-1 ring-inset ring-line hover:text-ink">Reopen</button>}
+                  </div>
                 </div>
               </li>
             );
@@ -103,6 +155,7 @@ function GapDialog({ dialog, records, writable, onClose, onDone }) {
     source: g.source ?? dialog.source ?? '', gap_type: g.gap_type ?? '', severity: g.severity ?? 'improvement',
     missing: g.missing ?? '', why_it_matters: g.why_it_matters ?? '', resource: g.resource ?? '',
     corrective_exercise: g.corrective_exercise ?? '', next_level: g.next_level ?? '', closing_evidence: g.closing_evidence ?? '',
+    question: g.question ?? dialog.question ?? '',
   }));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
@@ -191,6 +244,14 @@ function GapDialog({ dialog, records, writable, onClose, onDone }) {
                 </fieldset>
               </div>
 
+              {(records.experiment ?? []).length > 0 && (
+                <label className="block text-sm font-medium">Found while answering a question <span className="font-normal text-faint">(optional)</span>
+                  <select value={form.question} onChange={set('question')} className={field}>
+                    <option value="">No experiment</option>
+                    {(records.experiment ?? []).map((x) => <option key={x.slug} value={x.slug}>{x.question}</option>)}
+                  </select>
+                </label>
+              )}
               <fieldset>
                 <legend className="text-sm font-medium">Type <span className="text-critical" aria-hidden="true">*</span></legend>
                 <div className="mt-1 grid grid-cols-1 gap-2 sm:grid-cols-3">

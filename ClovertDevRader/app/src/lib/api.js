@@ -10,11 +10,13 @@ async function call(method, path, body) {
 export const createGap = (gap) => call('POST', 'gaps', gap);
 export const updateGap = (slug, patch) => call('PATCH', `gaps/${slug}`, patch);
 export const updateVideo = (slug, patch) => call('PATCH', `videos/${slug}`, patch);
+export const createVideo = (v) => call('POST', 'videos', v);
 export const createExperiment = (e) => call('POST', 'experiments', e);
 export const updateExperiment = (slug, patch) => call('PATCH', `experiments/${slug}`, patch);
 export const createAssessment = (a) => call('POST', 'assessments', a);
 export const updateTopic = (slug, patch) => call('PATCH', `topics/${slug}`, patch);
 export const triageItem = (t) => call('POST', 'triage', t);
+export const updateUpdate = (slug, patch) => call('PATCH', `updates/${slug}`, patch);
 export const createReview = (r) => call('POST', 'reviews', r);
 
 // True when the app can write records (dev server running), false for the static build.
@@ -30,7 +32,7 @@ export function useWritable() {
 // A gap record as Markdown, for the static build (download it into records/gaps/).
 export function gapMarkdown(g) {
   const q = (v) => (v === undefined || v === null || v === '' ? '' : ` ${JSON.stringify(String(v))}`);
-  const lines = ['---', 'type: gap', `gap_type: ${g.gap_type}`, `severity: ${g.severity}`, `source: ${g.source}`, `missing:${q(g.missing)}`, `why_it_matters:${q(g.why_it_matters)}`,
+  const lines = ['---', 'type: gap', `gap_type: ${g.gap_type}`, `severity: ${g.severity}`, `source: ${g.source}`, ...(g.question ? [`question: ${g.question}`] : []), `missing:${q(g.missing)}`, `why_it_matters:${q(g.why_it_matters)}`,
     `resource:${q(g.resource)}`, `corrective_exercise:${q(g.corrective_exercise)}`, `closing_evidence:${q(g.closing_evidence)}`, `blocks_publishing: ${g.severity === 'critical' && g.status !== 'closed'}`,
     `next_level:${q(g.next_level)}`, `status: ${g.status ?? 'open'}`, `date_opened: ${g.date_opened ?? new Date().toISOString().slice(0, 10)}`, '---', ''];
   return lines.join('\n');

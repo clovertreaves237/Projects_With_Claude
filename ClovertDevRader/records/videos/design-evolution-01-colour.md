@@ -50,8 +50,8 @@ readiness_checks:
   concepts: false
   demo: false
   verified: false
-  limits: false
-status: idea
+  limits: true
+status: scripting
 script: ''
 recording: ''
 editing: ''

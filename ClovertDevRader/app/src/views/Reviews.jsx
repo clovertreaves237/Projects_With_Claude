@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { toast } from '../components/Toaster.jsx';
-import { PageHeader, Panel, Badge, Empty, Readout } from '../components/ui.jsx';
+import { PageHeader, Panel, Badge, Empty, Readout, SectionLabel } from '../components/ui.jsx';
+import { exportReview } from '../lib/export.js';
 import ReviewDialog from '../components/ReviewDialog.jsx';
 import { useWritable } from '../lib/api.js';
 import { fmtDate } from '../lib/format.js';
@@ -30,14 +31,18 @@ export default function Reviews({ records, period, reload }) {
   const since = last ? new Date(String(last.date).slice(0, 10)) : new Date(Date.now() - c.days * 86_400_000);
   const inWindow = (d) => d && new Date(String(d).slice(0, 10)) >= since;
 
+  // Every number is counted from the records, for the same window (since the last review of this period).
   const topics = records.topic ?? [];
+  const gaps = records.gap ?? [];
   const facts = [
-    [topics.filter((t) => t.level_current).length, 'topics levelled up'],
+    [new Set((records.assessment ?? []).filter((a) => inWindow(a.date)).map((a) => a.topic)).size, 'topics assessed'],
     [(records.assessment ?? []).filter((a) => inWindow(a.date)).length, 'assessments'],
-    [(records.gap ?? []).filter((g) => inWindow(g.date_opened)).length, 'gaps opened'],
-    [(records.gap ?? []).filter((g) => g.status === 'closed').length, 'gaps closed (all time)'],
+    [gaps.filter((g) => inWindow(g.date_opened)).length, 'gaps opened'],
+    [gaps.filter((g) => g.status === 'closed' && inWindow(g.date_closed)).length, 'gaps closed'],
+    [gaps.filter((g) => g.status === 'open').length, 'gaps open now'],
     [(records.video ?? []).filter((v) => v.status === 'published' && inWindow(v.publish_date)).length, 'videos published'],
     [(records.update ?? []).filter((u) => inWindow(u.date)).length, 'Radar updates kept'],
+    [topics.filter((t) => t.level_current).length, 'topics with a level'],
   ];
 
   return (
@@ -47,10 +52,10 @@ export default function Reviews({ records, period, reload }) {
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <Panel title={`Facts since ${last ? 'the last review' : `the last ${c.days} days`} · ${fmtDate(since)}`} tone="dark" className="grid-paper">
-          <div className="grid grid-cols-2 gap-6 sm:grid-cols-3">
-            {facts.filter(([n, k]) => n || k !== 'topics levelled up').map(([n, k]) => <Readout key={k} value={n} tone={n ? 'electric' : 'paper'}>{k}</Readout>)}
+          <div className="grid grid-cols-2 gap-6 sm:grid-cols-4">
+            {facts.map(([n, k]) => <Readout key={k} value={n} tone={n ? 'electric' : 'paper'}>{k}</Readout>)}
           </div>
-          <p className="mt-6 text-xs text-paper/60">Counted from the records at build time. Copy what matters into the review's <code className="font-mono">metrics</code>.</p>
+          <p className="mt-6 text-xs text-paper/60">Counted from the records (assessments, gaps, videos, Radar). They update as soon as a record is saved; the review form copies them into its metrics.</p>
         </Panel>
         <Panel title="Questions to answer">
           <ol className="space-y-2.5 text-sm">
@@ -59,12 +64,20 @@ export default function Reviews({ records, period, reload }) {
         </Panel>
       </div>
 
-      <h2 className="mb-3 mt-8 font-display text-[1.125rem] font-[650] tracking-tight text-ink">Past {period} reviews</h2>
+      <div className="mt-8"><SectionLabel>Past {period} reviews</SectionLabel></div>
       {reviews.length ? (
         <ol className="space-y-4">
           {reviews.map((r) => (
             <li key={r.slug} className="rounded-2xl border border-line bg-white p-6 shadow-card">
-              <p className="font-display text-xl font-[650]">{fmtDate(r.date, { month: 'long', year: 'numeric', day: 'numeric' })}</p>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <p className="font-display text-card font-[650]">{fmtDate(r.date, { month: 'long', year: 'numeric', day: 'numeric' })}</p>
+                <span className="flex gap-1.5" role="group" aria-label={`Export the review of ${r.date}`}>
+                  {[['pdf', 'PDF'], ['csv', 'CSV'], ['xlsx', 'Excel']].map(([k, t]) => (
+                    <button key={k} type="button" onClick={() => exportReview({ ...r, date: String(r.date).slice(0, 10) }, k, `${period}-review-${String(r.date).slice(0, 10)}`)}
+                      className="rounded-lg px-2.5 py-1 text-xs font-semibold text-navy ring-1 ring-inset ring-line hover:ring-navy/40">{t}</button>
+                  ))}
+                </span>
+              </div>
               <div className="mt-4 grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-4">
                 <List name="Wins" items={r.wins} />
                 <List name="Gaps found" items={r.gaps_found} />

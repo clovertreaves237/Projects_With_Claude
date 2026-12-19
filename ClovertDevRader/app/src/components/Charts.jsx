@@ -47,9 +47,10 @@ export function ActivityCalendar({ days, start, weeks = 20 }) {
 }
 
 // ---- Weekly bars: one series, with a hover tooltip ----
-export function WeeklyBars({ data, unit = 'items', label }) {
+// `target`: an optional reference line (e.g. the 45-minute weekly feed budget), drawn dashed in electric.
+export function WeeklyBars({ data, unit = 'items', label, target }) {
   const [hover, setHover] = useState(null);
-  const max = Math.max(...data.map((d) => d.n), 1);
+  const max = Math.max(...data.map((d) => d.n), target ?? 0, 1);
   const W = 560, H = 120, gap = 22;
   const bw = (W - gap * (data.length - 1)) / data.length;
   const ticks = [0, Math.ceil(max / 2), max];
@@ -69,6 +70,12 @@ export function WeeklyBars({ data, unit = 'items', label }) {
             </g>
           );
         })}
+        {target > 0 && (
+          <g aria-hidden="true">
+            <line x1="28" x2={W + 28} y1={H - (target / max) * (H - 8)} y2={H - (target / max) * (H - 8)} stroke="#8A6508" strokeWidth="1.25" strokeDasharray="4 3" />
+            <text x={W + 26} y={H - (target / max) * (H - 8) - 4} textAnchor="end" fontSize="9" fill="#8A6508" className="font-mono">target {target}</text>
+          </g>
+        )}
       </svg>
       {hover !== null && (
         <div className="pointer-events-none absolute -translate-x-1/2 rounded-lg bg-abyss px-2.5 py-1.5 text-xs text-paper shadow-lift" style={{ left: `${((28 + hover * (bw + gap) + bw / 2) / (W + 28)) * 100}%`, top: 24 }}>

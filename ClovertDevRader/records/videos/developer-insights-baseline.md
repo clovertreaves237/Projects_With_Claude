@@ -37,7 +37,7 @@ thumbnail_idea:
     - 'Check the preview here, then run npm run thumbs'
     - Check it at 168 px wide
 readiness_checks:
-  problem: false
+  problem: true
   concepts: false
   demo: false
   verified: false

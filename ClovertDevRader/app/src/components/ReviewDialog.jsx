@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import Modal from './Modal.jsx';
 import { createReview } from '../lib/api.js';
+import { exportReview } from '../lib/export.js';
 import { useProgress } from '../lib/progress.js';
 import { planDays, usePlanClock, dateOfPlanDay } from '../lib/plan.js';
 
@@ -58,10 +59,12 @@ export default function ReviewDialog({ records, period: initial = 'weekly', writ
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const switchTo = (p) => { setPeriod(p); const f = reviewFacts(records, ticks, clock, p); setWins(f.wins.join('\n')); setGaps(f.gaps_found.join('\n')); setLevels(f.level_changes.join('\n')); };
+  const [fileName, setFileName] = useState('');
+  const draft = () => ({ period, date, wins: lines(wins), gaps_found: lines(gaps), level_changes: lines(levels), next_actions: lines(next), metrics: facts.metrics, body: notes });
 
   const submit = async (e) => {
     e.preventDefault();
-    const payload = { period, date, wins: lines(wins), gaps_found: lines(gaps), level_changes: lines(levels), next_actions: lines(next), metrics: facts.metrics, body: notes };
+    const payload = draft();
     if (!payload.wins.length && !payload.next_actions.length && !notes.trim()) return setError('Write at least one win or one next action.');
     if (!writable) return setError('Static build: create records/reviews/<date>-<period>.md from the template, or run npm run dev to save from here.');
     setBusy(true); setError(null);
@@ -71,10 +74,21 @@ export default function ReviewDialog({ records, period: initial = 'weekly', writ
   return (
     <Modal eyebrow="Review" title={`Write the ${period} review`} onClose={onClose} wide
       footer={<>
-        <span className="text-xs text-faint">Facts since {facts.since.toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}, from the planner and the records.</span>
+        {/* Export the review as it stands (no need to save first), under a file name you choose. */}
+        <div className="flex min-w-0 flex-wrap items-end gap-2">
+          <label className="text-xs font-medium text-muted">File name
+            <input value={fileName} onChange={(e) => setFileName(e.target.value)} placeholder={`${period}-review-${date}`} className="mt-1 block w-48 rounded-lg border border-line bg-white px-2 py-1.5 text-sm text-ink" />
+          </label>
+          <span className="flex gap-1.5" role="group" aria-label="Export">
+            {[['pdf', 'PDF'], ['csv', 'CSV'], ['xlsx', 'Excel']].map(([k, t]) => (
+              <button key={k} type="button" onClick={() => exportReview(draft(), k, fileName)} title={k === 'xlsx' ? 'An Excel workbook (.xlsx)' : k === 'pdf' ? 'Opens the print dialog: choose "Save as PDF"' : undefined}
+                className="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-navy ring-1 ring-inset ring-line hover:ring-navy/40">{t}</button>
+            ))}
+          </span>
+        </div>
         <span className="flex gap-2">
           <button type="button" onClick={onClose} className="rounded-xl px-4 py-2 text-sm font-semibold text-muted hover:text-ink">Cancel</button>
-          <button type="submit" form="review-form" disabled={busy} className="rounded-xl bg-navy px-4 py-2 text-sm font-semibold text-paper hover:bg-navy-900 disabled:opacity-60">{busy ? 'Saving…' : 'Save review'}</button>
+          <button type="submit" form="review-form" disabled={busy} className="rounded-xl bg-navy px-4 py-2 text-sm font-semibold text-paper hover:bg-navy-900 disabled:opacity-60">{busy ? 'Saving…' : 'Save in the app'}</button>
         </span>
       </>}>
       <form id="review-form" onSubmit={submit} className="space-y-5" noValidate>
@@ -90,7 +104,7 @@ export default function ReviewDialog({ records, period: initial = 'weekly', writ
 
         <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl bg-line ring-1 ring-line sm:grid-cols-4">
           {Object.entries(facts.metrics).map(([k, v]) => (
-            <div key={k} className="flex flex-col-reverse bg-white p-3"><dt className="label-mono mt-1 text-[0.625rem] text-faint">{k.replace(/_/g, ' ')}</dt><dd className={`font-display text-2xl font-[650] leading-none ${v ? 'text-navy' : 'text-faint'}`}>{v}</dd></div>
+            <div key={k} className="flex flex-col-reverse bg-white p-3"><dt className="label-mono mt-1 text-[0.625rem] text-faint">{k.replace(/_/g, ' ')}</dt><dd className={`font-display text-stat font-[650] ${v ? 'text-navy' : 'text-faint'}`}>{v}</dd></div>
           ))}
         </dl>
 

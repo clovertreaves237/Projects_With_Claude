@@ -16,6 +16,8 @@ const Pipeline = lazy(() => import('./views/Pipeline.jsx'));
 const Archive = lazy(() => import('./views/Archive.jsx'));
 const Reviews = lazy(() => import('./views/Reviews.jsx'));
 const Why = lazy(() => import('./views/Why.jsx'));
+const Studio = lazy(() => import('./views/Studio.jsx'));
+const Data = lazy(() => import('./views/Data.jsx'));
 import { markSvg } from '../../brand/mark.mjs';
 import CommandPalette, { buildIndex } from './components/CommandPalette.jsx';
 const Thumbnail = lazy(() => import('./components/Thumbnail.jsx'));
@@ -25,10 +27,11 @@ const ProgressCard = lazy(() => import('./components/ProgressCard.jsx'));
 import { flushSync } from 'react-dom';
 import { SlugContext } from './lib/slugs.js';
 import { initProgress } from './lib/progress.js';
-import { usePlanClock } from './lib/plan.js';
+import { usePlanClock, todayStatus, fmtMinutes } from './lib/plan.js';
+import { useProgress, activeSession, minutesSpent, startSession, stopSession } from './lib/progress.js';
 import { ago } from './lib/format.js';
 
-// All 17 workspace sections (WS-01, ARCHITECTURE.md §7.2), grouped by the stage of the cycle they serve.
+// All 17 workspace sections (WS-01, ARCHITECTURE.md §7.2) plus the Thumbnail Studio (2026-12-18), grouped by the stage of the cycle they serve.
 export const ROUTES = [
   { id: 'dashboard', group: 'Command', label: 'Dashboard', view: Dashboard },
   { id: 'planner', group: 'Command', label: 'Weekly planner', view: Planner },
@@ -46,8 +49,10 @@ export const ROUTES = [
   { id: 'ideas', group: 'Publish', label: 'Idea bank', view: Ideas },
   { id: 'pipeline', group: 'Publish', label: 'Production', view: Pipeline },
   { id: 'archive', group: 'Publish', label: 'Published archive', view: Archive },
+  { id: 'studio', group: 'Publish', label: 'Thumbnail Studio', view: Studio },
   { id: 'monthly', group: 'Review', label: 'Monthly review', view: Reviews, props: { period: 'monthly' } },
   { id: 'quarterly', group: 'Review', label: 'Quarterly review', view: Reviews, props: { period: 'quarterly' } },
+  { id: 'data', group: 'Review', label: 'Backup & restore', view: Data },
 ];
 const GROUPS = ['Command', 'Learn', 'Build', 'Radar', 'Publish', 'Review'];
 
@@ -135,35 +140,36 @@ export default function App() {
 
   return (
     <SlugContext.Provider value={slugs}>
-      <div className="min-h-screen lg:grid lg:grid-cols-[16.5rem_minmax(0,1fr)]">
+      <div className="min-h-screen lg:grid lg:grid-cols-[17rem_minmax(0,1fr)]">
         <a href="#main" className="sr-only z-50 focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:rounded-lg focus:bg-electric focus:px-3 focus:py-2 focus:text-ink">Skip to content</a>
 
         {/* Rail */}
-        <aside inert={!wide && !menu ? true : undefined} aria-label="Workspace" className={`grid-paper fixed inset-y-0 left-0 z-40 flex w-[16.5rem] flex-col bg-abyss text-paper transition-transform duration-300 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${menu ? 'translate-x-0 shadow-lift' : '-translate-x-full'}`}>
-          <a href="#/dashboard" className="group block px-5 pb-5 pt-6">
-            <span className="flex items-center gap-2.5">
+        <aside inert={!wide && !menu ? true : undefined} aria-label="Workspace" className={`grid-paper fixed inset-y-0 left-0 z-40 flex w-[17rem] flex-col bg-abyss text-paper transition-transform duration-300 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${menu ? 'translate-x-0 shadow-lift' : '-translate-x-full'}`}>
+          <a href="#/dashboard" className="group block border-b border-white/10 px-5 pb-5 pt-6">
+            <span className="flex items-center gap-3">
               <Mark />
-              <span>
-                <span className="block font-display text-[1.05rem] font-[700] leading-none tracking-tight">Clovert Dev Radar</span>
+              <span className="min-w-0">
+                <span className="block font-display text-[1.0625rem] font-[700] leading-tight tracking-tight">Clovert Dev Radar</span>
                 <span className="label-mono mt-1 block text-[0.625rem] text-electric">CLOVERT REAVES</span>
               </span>
             </span>
           </a>
-          <nav aria-label="Workspace sections" className="scroll-quiet min-h-0 grow overflow-y-auto px-3 pb-4">
+          {/* Plain list, proportioned on the reference: 15 px labels, ~38 px rows, one clear active state. */}
+          <nav aria-label="Workspace sections" className="scroll-quiet min-h-0 grow overflow-y-auto px-3 pb-6 pt-2">
             {GROUPS.map((g) => (
-              <div key={g} className="mb-2">
-                <p className="label-mono px-3 pb-0.5 pt-1.5 text-[0.625rem] text-paper/60">{g}</p>
-                <ul>
+              <div key={g} className="mt-4 first:mt-2">
+                <p className="label-mono px-3 pb-1.5 text-[0.625rem] text-paper/55">{g}</p>
+                <ul className="space-y-0.5">
                   {ROUTES.filter((r) => r.group === g).map((r) => {
                     const on = r.id === current.id;
                     const n = counts[r.id];
                     return (
                       <li key={r.id}>
                         <a href={`#/${r.id}`} aria-current={on ? 'page' : undefined}
-                          className={`relative flex items-center justify-between rounded-lg px-3 py-[0.3rem] text-[0.875rem] transition-colors ${on ? 'bg-white/10 font-semibold text-paper' : 'text-paper/70 hover:bg-white/5 hover:text-paper'}`}>
-                          {on && <span aria-hidden="true" className="absolute -left-3 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r bg-electric" />}
-                          {r.label}
-                          {n > 0 && <span className={`rounded-full px-1.5 font-mono text-[0.6875rem] font-semibold leading-5 ${r.id === 'gaps' ? 'bg-critical text-paper' : 'bg-electric text-ink'}`}>{n}<span className="sr-only"> {r.id === 'gaps' ? 'open critical gaps' : r.id === 'radar' ? 'untriaged items' : 'ideas'}</span></span>}
+                          className={`relative flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-[0.9375rem] leading-[1.375rem] transition-colors ${on ? 'bg-white/[0.12] font-semibold text-paper' : 'text-paper/75 hover:bg-white/[0.06] hover:text-paper'}`}>
+                          {on && <span aria-hidden="true" className="absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r bg-electric" />}
+                          <span className="min-w-0 truncate">{r.label}</span>
+                          {n > 0 && <span className={`shrink-0 rounded-full px-1.5 font-mono text-[0.6875rem] font-semibold leading-5 ${r.id === 'gaps' ? 'bg-critical text-paper' : 'bg-electric text-ink'}`}>{n}<span className="sr-only"> {r.id === 'gaps' ? 'open critical gaps' : r.id === 'radar' ? 'untriaged items' : 'ideas'}</span></span>}
                         </a>
                       </li>
                     );
@@ -180,13 +186,14 @@ export default function App() {
 
         <div className="min-w-0">
           {/* Top bar */}
-          <div className="sticky top-0 z-20 border-b border-line/80 bg-paper/95">
+          <div className="topbar sticky top-0 z-20 border-b border-line/80">
             <div className="mx-auto flex h-14 max-w-[90rem] items-center gap-3 px-4 md:px-8">
               <button type="button" className="-ml-1 grid place-items-center rounded-lg p-2 text-ink lg:hidden" aria-label="Open navigation" aria-expanded={menu} onClick={() => setMenu(true)}>
                 <svg viewBox="0 0 20 20" className="h-5 w-5" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h9" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
               </button>
-              <p className="label-mono hidden text-faint sm:block">{current.group} <span aria-hidden="true" className="text-faint">/</span> <span className="text-ink">{current.label}</span></p>
+              <p className="label-mono hidden shrink-0 whitespace-nowrap text-faint sm:block"><span className="hidden 2xl:inline">{current.group} <span aria-hidden="true">/</span> </span><span className="text-ink">{current.label}</span></p>
               {data.records && <JourneyGauge records={data.records} />}
+              {data.records && <TodayChip records={data.records} />}
               <button type="button" onClick={openSearch} aria-keyshortcuts="Control+K"
                 className="group ml-auto flex w-full min-w-0 max-w-md items-center gap-2.5 rounded-2xl border border-line bg-white py-1.5 pl-2 pr-2 text-left text-sm text-muted shadow-card transition hover:border-navy/30 hover:shadow-lift">
                 <span aria-hidden="true" className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-abyss text-electric">
@@ -358,13 +365,13 @@ function JourneyGauge({ records }) {
   const total = (records.roadmap?.cycles.length ?? 10) * (records.roadmap?.cycle_weeks ?? 2);
   const week = clock.phase === 'during' ? clock.weekN : clock.phase === 'after' ? (records.plan?.weeks.length ?? 0) + 1 : 0;
   return (
-    <a href="#/planner" className="hidden items-center gap-3 rounded-xl px-2 py-1 hover:bg-white xl:flex">
+    <a href="#/planner" className="hidden items-center gap-3 rounded-xl px-2 py-1 hover:bg-white 2xl:flex">
       <span aria-hidden="true" className="flex h-5 items-end gap-[3px]">
         {Array.from({ length: total }, (_, i) => (
           <span key={i} className={`w-[2px] rounded-full ${i + 1 === week ? 'h-5 bg-electric-600' : i + 1 < week ? 'h-2.5 bg-navy' : (i % 2 ? 'h-1.5' : 'h-2.5') + ' bg-line'}`} />
         ))}
       </span>
-      <span className="font-mono text-[0.6875rem] text-faint">{week ? `WK ${week}/${total}` : 'NOT STARTED'}<span className="sr-only">{week ? `: week ${week} of ${total} on the roadmap` : ': set your start date'}</span></span>
+      <span className="whitespace-nowrap font-mono text-[0.6875rem] text-faint">{week ? `WK ${week}/${total}` : 'NOT STARTED'}<span className="sr-only">{week ? `: week ${week} of ${total} on the roadmap` : ': set your start date'}</span></span>
     </a>
   );
 }
@@ -466,5 +473,34 @@ function Loading() {
       <div className="grid grid-cols-1 gap-5 md:grid-cols-3">{[0, 1, 2].map((i) => <div key={i} className="skeleton h-28 rounded-2xl" />)}</div>
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2">{[0, 1].map((i) => <div key={i} className="skeleton h-56 rounded-2xl" />)}</div>
     </div>
+  );
+}
+
+// P-01: today at a glance in the top bar: the week, the day, blocks ticked and planned time left, with Resume (opens
+// today's panel and starts the next unticked block's timer) or, while a timer runs, the block and a Pause button.
+function TodayChip({ records }) {
+  const clock = usePlanClock(records.plan);
+  const { ticks, sessions } = useProgress();
+  const [, tick] = useState(0);
+  const running = activeSession({ sessions });
+  useEffect(() => { const t = setInterval(() => tick((n) => n + 1), running ? 15_000 : 60_000); return () => clearInterval(t); }, [running]);
+  const t = todayStatus(clock, ticks, sessions, minutesSpent);
+  if (!t) return null;
+  const NAMES = { study: clock.dayName === 'Sun' ? 'Review' : 'Study', produce: 'Produce', records: 'Deliverable' };
+  if (running) {
+    const m = minutesSpent([running]);
+    return (
+      <span className="hidden items-center gap-2 rounded-xl border border-electric bg-electric-50 px-2.5 py-1 text-xs xl:flex" role="status">
+        <span aria-hidden="true" className="h-2 w-2 animate-pulse rounded-full bg-electric-600" />
+        <a href="#/planner/today" className="whitespace-nowrap font-semibold text-ink hover:underline">{NAMES[running.block]} · {fmtMinutes(m)}</a>
+        <button type="button" onClick={() => stopSession()} className="whitespace-nowrap rounded-md bg-navy px-2 py-0.5 font-semibold text-paper hover:bg-navy-900">Pause</button>
+      </span>
+    );
+  }
+  return (
+    <span className="hidden items-center gap-2 rounded-xl border border-line bg-white px-2.5 py-1 text-xs xl:flex">
+      <span className="whitespace-nowrap text-muted"><span className="font-semibold text-ink">Week {clock.weekN} · {clock.dayName}</span> · {t.done} of {t.total} blocks{t.left >= 1 ? ` · ${fmtMinutes(t.left)} left today` : t.done === t.total ? ' · done today' : ''}</span>
+      {t.next && <a href="#/planner/today" onClick={() => startSession(t.tick, t.next)} className="whitespace-nowrap rounded-md bg-navy px-2 py-0.5 font-semibold text-paper hover:bg-navy-900">Resume</a>}
+    </span>
   );
 }

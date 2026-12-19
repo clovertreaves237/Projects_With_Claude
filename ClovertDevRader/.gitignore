@@ -9,3 +9,10 @@ audit/
 # Local leftovers and temporary scripts
 .ls-tmp-*
 scripts/_*tmp*
+
+# Thumbnail Studio exports (re-exportable from the project)
+studio/*/exports/
+
+# Studio runtimes and models copied from node_modules by scripts/studio-assets.mjs
+app/public/mediapipe/wasm/
+app/public/upscaler/

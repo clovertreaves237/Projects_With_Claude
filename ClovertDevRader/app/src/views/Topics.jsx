@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { toast } from '../components/Toaster.jsx';
-import { PageHeader, Panel, Badge, LevelMeter, Empty, STATUS_TONE, label, ExtLink, Field, Progress, Chips, Stat, SectionLabel, Segmented, balancedCols } from '../components/ui.jsx';
+import { PageHeader, Panel, Badge, LevelMeter, Empty, STATUS_TONE, label, ExtLink, Field, Progress, CountTabs, Stat, SectionLabel, Segmented, balancedCols, Difficulty, DifficultyLegend, DIFFICULTY } from '../components/ui.jsx';
+import Card from '../components/Card.jsx';
 import { usePlanClock, currentCycle } from '../lib/plan.js';
 import { Md } from '../lib/md.jsx';
 import { fmtDate } from '../lib/format.js';
@@ -41,12 +42,12 @@ export default function Topics({ records, param, reload }) {
         Every topic, in the order you will study it. Change a topic's <code className="font-mono text-sm">status</code> in its Markdown file and it moves on the next rebuild.
       </PageHeader>
 
-      <div className="mb-6 space-y-3">
-        <Chips labelText="Cycle" options={['all', ...cycles]} value={cyc} onChange={setCyc}
-          render={(c) => (c === 'all' ? 'All cycles' : `Cycle ${c}${c === now ? ' · now' : ''}`)}
+      <div className="mb-6 flex flex-wrap items-start gap-x-8 gap-y-4">
+        <CountTabs labelText="Cycle" note={now ? `· cycle ${now} is now` : null} options={['all', ...cycles]} value={cyc} onChange={setCyc}
+          render={(c) => (c === 'all' ? 'All' : c === now ? <>{c}<span aria-hidden="true" className="ml-0.5 text-electric">•</span><span className="sr-only"> (now)</span></> : c)}
           counts={Object.fromEntries([['all', all.length], ...cycles.map((c) => [c, all.filter((t) => t.cycle === c).length])])} />
-        <Chips labelText="Domain" options={['all', ...V.domain]} value={dom} onChange={setDom}
-          render={(d) => (d === 'all' ? 'All domains' : d)}
+        <CountTabs labelText="Domain" options={['all', ...V.domain]} value={dom} onChange={setDom}
+          render={(d) => (d === 'all' ? 'All' : <span title={V.domain_names[d]}>{d}</span>)}
           counts={Object.fromEntries([['all', all.filter((t) => cyc === 'all' || t.cycle === cyc).length], ...V.domain.map((d) => [d, all.filter((t) => t.domain === d && (cyc === 'all' || t.cycle === cyc)).length])])} />
       </div>
 
@@ -54,11 +55,12 @@ export default function Topics({ records, param, reload }) {
         <div className="min-w-0">
           <p className="text-sm">{cyc === 'all' ? <span className="font-semibold">All cycles</span> : <><span className="label-mono mr-2 text-navy">Cycle {cyc}</span><span className="font-semibold">{theme}</span></>}</p>
           <StatusBar topics={topics} statuses={V.status} />
+          <div className="mt-4 border-t border-line pt-3"><DifficultyLegend /></div>
         </div>
         <Segmented labelText="View" options={[['grid', 'Grid'], ['board', 'Board']]} value={view} onChange={setView} />
       </div>
 
-      {!topics.length ? <Empty title="No topics match">Choose another cycle or domain.</Empty>
+      {!topics.length ? <Empty title="No topics match">Nothing matches this cycle and domain. <button type="button" onClick={() => { setCyc('all'); setDom('all'); }} className="font-semibold text-navy underline underline-offset-2">Show every topic</button>. Topics are files in <code className="font-mono">records/topics/</code>, one folder per domain.</Empty>
         : view === 'grid' ? (
           <div className="space-y-8">
             {groups.map((g) => (
@@ -126,23 +128,16 @@ function Board({ topics, V, all }) {
   );
 }
 
+// A topic at a glance: title, cycle and difficulty (plus its status once it has started).
+// Level, next action, readiness and resources are on the topic's own page, which the card opens.
 function TopicCard({ t, V, n }) {
-  const ready = READINESS.filter(([k]) => t.readiness?.[k]).length;
   return (
     <li className="min-w-0">
-      <a href={`#/topics/${t.slug}`} className="group flex h-full flex-col rounded-2xl border border-line bg-white p-5 shadow-card transition-all hover:-translate-y-0.5 hover:border-navy/30 hover:shadow-lift">
-        <span className="flex items-center justify-between gap-2">
-          <span className="label-mono text-faint">{t.domain} · {t.stage ?? '—'}</span>
-          <Badge tone={STATUS_TONE[t.status]}>{label(t.status)}</Badge>
-        </span>
-        <span className="mt-2 block font-display text-lg font-[650] leading-snug group-hover:text-navy">{t.name}</span>
-        <span className="mb-4 mt-1 line-clamp-2 block text-[0.8125rem] text-muted">{t.next_action || 'No next action set'}</span>
-        <span className="mt-auto flex items-center justify-between gap-2 border-t border-line pt-3">
-          <LevelMeter current={t.level_current} target={t.level_target} names={V.level_names} />
-          <span className="font-mono text-[0.6875rem] text-faint" title="Readiness checks">{ready}/5 ready</span>
-        </span>
-        <span className="sr-only">Learning order {n}</span>
-      </a>
+      <Card href={`#/topics/${t.slug}`}
+        eyebrow={<>{t.cycle ? `Cycle ${t.cycle}` : 'Not planned'} · <span title={V.domain_names[t.domain]}>{t.domain}</span></>}
+        aside={t.status !== 'not-started' ? <Badge tone={STATUS_TONE[t.status]}>{label(t.status)}</Badge> : null}
+        title={t.name}
+        meta={<Difficulty stage={t.stage} />} />
     </li>
   );
 }
@@ -169,10 +164,11 @@ function TopicDetail({ t, records, reload }) {
       <header className="page-band grid-paper relative mb-8 mt-3 grid grid-cols-1 gap-6 overflow-hidden rounded-3xl bg-abyss px-6 py-7 text-paper shadow-lift md:px-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
         <div>
           <p className="label-mono flex items-center gap-2 text-navy"><span aria-hidden="true" className="h-1.5 w-1.5 rotate-45 bg-electric" />{t.domain} · {V.domain_names[t.domain]}{t.stage ? ` · ${t.stage}` : ''}{t.cycle ? ` · cycle ${t.cycle}` : ''}</p>
-          <h1 className="mt-2 font-display text-[clamp(1.875rem,7vw,3.25rem)] font-[650] leading-[1.04] tracking-[-0.025em]">{t.name}</h1>
+          <h1 className="mt-2 font-display text-page font-[650] tracking-[-0.02em]">{t.name}</h1>
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <Badge tone={STATUS_TONE[t.status]} dot>{label(t.status)}</Badge>
             <LevelMeter current={t.level_current} target={t.level_target} names={V.level_names} dark />
+            {DIFFICULTY[t.stage] && <span className="rounded-full bg-white px-2.5 py-0.5" title={DIFFICULTY[t.stage].hint}><Difficulty stage={t.stage} /></span>}
             {blocked && <Badge tone="critical">Publishing blocked by a critical gap</Badge>}
           </div>
         </div>

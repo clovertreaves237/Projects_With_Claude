@@ -31,6 +31,31 @@
   --font-sans: "Public Sans Variable", ui-sans-serif, system-ui, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, "Cascadia Code", Consolas, monospace;
 
+  /* Type scale: one fluid scale for the whole site, proportioned on the reference seminar site
+     (page 34 · section 26 · card 19 · body 15.5 px at 1366 px). Use these, never one-off sizes:
+     text-hero (one per site: Why), text-page (every page title), text-section, text-card, text-lead,
+     text-body, text-small, text-caption; text-stat for header numbers, text-stat-lg for a single big figure. */
+  --text-hero: clamp(2rem, 1.35rem + 2.4vw, 3rem);
+  --text-hero--line-height: 1.02;
+  --text-page: clamp(1.625rem, 1.3rem + 1.1vw, 2.125rem);
+  --text-page--line-height: 1.12;
+  --text-section: clamp(1.25rem, 1.08rem + 0.6vw, 1.5625rem);
+  --text-section--line-height: 1.25;
+  --text-card: 1.125rem;
+  --text-card--line-height: 1.3;
+  --text-lead: 1.0625rem;
+  --text-lead--line-height: 1.6;
+  --text-body: 0.96875rem;
+  --text-body--line-height: 1.6;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.5;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1.4;
+  --text-stat: clamp(1.375rem, 1.2rem + 0.55vw, 1.75rem);
+  --text-stat--line-height: 1;
+  --text-stat-lg: clamp(1.75rem, 1.4rem + 1vw, 2.25rem);
+  --text-stat-lg--line-height: 1;
+
   --shadow-card: 0 1px 0 rgb(14 21 48 / 0.04), 0 1px 3px rgb(14 21 48 / 0.06);
   --shadow-lift: 0 10px 30px -12px rgb(14 21 48 / 0.25);
 
@@ -115,6 +140,14 @@
   .md-dark .md-inline strong { color: var(--color-paper); }
   .md-dark .md-inline code { color: var(--color-electric); }
 
+  /* Reading width for running text: long lines on wide screens are hard to read and leave a ragged edge. */
+  .measure { max-width: 68ch; }
+
+  /* A clickable card: lifts on hover, shows a focus ring, and says so to the pointer (components/Card.jsx). */
+  .card-click { cursor: pointer; transition: transform 150ms ease, box-shadow 150ms ease, border-color 150ms ease; }
+  .card-click:hover { transform: translateY(-2px); box-shadow: var(--shadow-lift); border-color: rgb(30 58 138 / 0.3); }
+  .card-click:active { transform: translateY(0); }
+
   /* Thin, quiet scrollbars for horizontal boards. */
   .scroll-quiet { scrollbar-width: thin; scrollbar-color: var(--color-line) transparent; }
 }
@@ -137,6 +170,24 @@
 .page-band button.bg-navy:hover, .page-band a.bg-navy:hover { background-color: #FCD34D; }
 .page-band button.bg-navy .text-electric { color: #0E1530; }
 
+
+/* PDF export (lib/export.js printReport): a plain report is added to the page, and while printing it is
+   the only thing on paper. Hidden on screen. */
+.print-report { display: none; }
+@media print {
+  html.printing body > *:not(.print-report) { display: none !important; }
+  html.printing, html.printing body { background: #fff !important; color: #0E1530; }
+  html.printing .print-report { display: block; font-family: var(--font-sans); font-size: 11pt; line-height: 1.5; color: #0E1530; }
+  .print-report .pr-eyebrow { font-family: var(--font-mono); font-size: 8pt; letter-spacing: 0.12em; text-transform: uppercase; color: #1E3A8A; }
+  .print-report h1 { font-family: var(--font-display); font-size: 20pt; font-weight: 650; line-height: 1.2; margin: 4pt 0 14pt; }
+  .print-report h2 { font-family: var(--font-display); font-size: 12pt; font-weight: 650; color: #1E3A8A; margin: 14pt 0 4pt; break-after: avoid; }
+  .print-report ul { padding-left: 14pt; list-style: disc; }
+  .print-report table { width: 100%; border-collapse: collapse; }
+  .print-report th, .print-report td { text-align: left; vertical-align: top; padding: 3pt 6pt; border-bottom: 0.5pt solid #E2E6EF; }
+  .print-report th { width: 30%; font-weight: 600; }
+  .print-report .pr-foot { margin-top: 24pt; font-size: 8pt; color: #5E6883; }
+  @page { margin: 16mm; }
+}
 
 /* Motion helpers (all disabled by the prefers-reduced-motion block above). */
 .burst { animation: burst 1.2s cubic-bezier(0.15, 0.7, 0.3, 1) forwards; }
@@ -171,6 +222,9 @@ html.dark { color-scheme: dark; background: #060D29; }
 }
 .dark .bg-paper { background-color: #0D1A45; }
 .dark .bg-paper\/95 { background-color: rgb(6 13 41 / 0.95); }
+/* Top bar: solid (same colours as before) so content scrolling underneath never shows through it. */
+.topbar { background-color: #F9FAFB; }
+.dark .topbar { background-color: rgb(6 13 41); }
 .dark .bg-ink { background-color: #0E1530; }
 .dark .bg-electric, .dark .bg-electric .text-ink, .dark .bg-electric.text-ink { color: #0E1530; }
 .dark .bg-ok, .dark .bg-critical { color: #0E1530; }

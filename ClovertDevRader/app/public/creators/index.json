@@ -1,0 +1,107 @@
+{
+  "addy-osmani": {
+    "file": "addy-osmani.jpg",
+    "source": "github/addyosmani",
+    "size": 160
+  },
+  "adrian-roselli": {
+    "file": "adrian-roselli.jpg",
+    "source": "github/aardrian",
+    "size": 160
+  },
+  "ahmad-shadeed": {
+    "file": "ahmad-shadeed.jpg",
+    "source": "github/shadeed",
+    "size": 160
+  },
+  "brad-frost": {
+    "file": "brad-frost.jpg",
+    "source": "github/bradfrost",
+    "size": 160
+  },
+  "dan-abramov": {
+    "file": "dan-abramov.jpg",
+    "source": "github/gaearon",
+    "size": 160
+  },
+  "fireship": {
+    "file": "fireship.jpg",
+    "source": "youtube/Fireship",
+    "size": 160
+  },
+  "gary-simon-designcourse": {
+    "file": "gary-simon-designcourse.jpg",
+    "source": "youtube/DesignCourse",
+    "size": 160
+  },
+  "jake-archibald": {
+    "file": "jake-archibald.jpg",
+    "source": "github/jakearchibald",
+    "size": 160
+  },
+  "josh-comeau": {
+    "file": "josh-comeau.jpg",
+    "source": "github/joshwcomeau",
+    "size": 160
+  },
+  "kent-c-dodds": {
+    "file": "kent-c-dodds.jpg",
+    "source": "github/kentcdodds",
+    "size": 160
+  },
+  "kevin-powell": {
+    "file": "kevin-powell.jpg",
+    "source": "youtube/KevinPowell",
+    "size": 160
+  },
+  "matt-pocock": {
+    "file": "matt-pocock.jpg",
+    "source": "youtube/mattpocockuk",
+    "size": 160
+  },
+  "mizko": {
+    "file": "mizko.jpg",
+    "source": "youtube/Mizko",
+    "size": 160
+  },
+  "nngroup": {
+    "file": "nngroup.jpg",
+    "source": "youtube/NNgroup",
+    "size": 160
+  },
+  "simon-willison": {
+    "file": "simon-willison.jpg",
+    "source": "github/simonw",
+    "size": 160
+  },
+  "theo": {
+    "file": "theo.jpg",
+    "source": "youtube/t3dotgg",
+    "size": 160
+  },
+  "una-kravets": {
+    "file": "una-kravets.jpg",
+    "source": "github/una",
+    "size": 160
+  },
+  "web-dev-simplified": {
+    "file": "web-dev-simplified.jpg",
+    "source": "youtube/WebDevSimplified",
+    "size": 160
+  },
+  "wes-bos": {
+    "file": "wes-bos.jpg",
+    "source": "github/wesbos",
+    "size": 160
+  },
+  "harry-roberts": {
+    "file": "harry-roberts.jpg",
+    "source": "github/csswizardry",
+    "size": 160
+  },
+  "sara-soueidan": {
+    "file": "sara-soueidan.jpg",
+    "source": "github/SaraSoueidan",
+    "size": 160
+  }
+}

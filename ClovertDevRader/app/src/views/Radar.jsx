@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { toast } from '../components/Toaster.jsx';
-import { PageHeader, Panel, Badge, Chips, Search, Empty, ExtLink } from '../components/ui.jsx';
+import { PageHeader, Panel, Badge, CountTabs, Search, Empty, ExtLink, Stat } from '../components/ui.jsx';
+import { useProgress, logFeedMinutes } from '../lib/progress.js';
 import { matches } from '../lib/search.js';
 import { ago, initials } from '../lib/format.js';
 import Modal from '../components/Modal.jsx';
@@ -35,38 +36,58 @@ export default function Radar({ records, inbox, reload }) {
   const catCounts = Object.fromEntries([['all', pool.length], ...V.category.map((c) => [c, pool.filter((i) => i.categories?.includes(c)).length])]);
   const sources = Object.entries(inbox.sources ?? {});
   const failing = sources.filter(([, s]) => !s.ok);
+  const { feed } = useProgress();
+  const weekMinutes = minutesInWeek(feed, 0);
 
   return (
     <>
       <PageHeader eyebrow="Radar · Section 10" title="Intelligence feed"
-        aside={<Chips labelText="State" options={['new', 'triaged', 'dismissed', 'all']} value={state} onChange={setState} render={(s) => (s === 'new' ? 'Untriaged' : s[0].toUpperCase() + s.slice(1))} />}>
+        aside={<>
+          <Stat n={inbox.items.filter((i) => i.state === 'new').length} k="Untriaged" />
+          <Stat n={`${keptThisWeek}/5`} k="Kept this week" />
+          <Stat n={`${weekMinutes}/${BUDGET}`} k="Minutes this week" tone={weekMinutes > BUDGET ? 'critical' : 'ink'} />
+        </>}>
         News from official sources and newsletters, fetched by <code className="font-mono text-sm">npm run feeds</code>. Nothing here counts as fact until it's triaged with a maturity label. Experimental is not the same as established.
       </PageHeader>
 
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
-        <div>
-          <div className="mb-4 space-y-3">
-            <Chips labelText="Category" options={['all', ...V.category]} value={cat} onChange={setCat} counts={catCounts}
-              render={(c) => (c === 'all' ? 'All' : `${c} · ${V.category_names[c]}`)} />
+      {/* Main column (filters + items) and a side column that stays in view while the list scrolls. */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_19rem] xl:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="min-w-0">
+          <div className="mb-4 space-y-4 rounded-2xl border border-line bg-white p-4 shadow-card md:p-5">
             <Search value={q} onChange={setQ} placeholder="Search titles, summaries and sources" labelText="Search the feed" count={items.length} />
+            <div className="flex flex-wrap items-end gap-x-6 gap-y-4">
+              <CountTabs labelText="State" options={['new', 'triaged', 'dismissed', 'all']} value={state} onChange={setState}
+                render={(s) => (s === 'new' ? 'Untriaged' : s[0].toUpperCase() + s.slice(1))}
+                counts={Object.fromEntries([...['new', 'triaged', 'dismissed'].map((s) => [s, inbox.items.filter((i) => i.state === s).length]), ['all', inbox.items.length]])} />
+              <CountTabs labelText="Category" options={['all', ...V.category.filter((c) => catCounts[c])]} value={cat} onChange={setCat} counts={catCounts}
+                render={(c) => (c === 'all' ? 'All' : <span title={V.category_names[c]}>{c}</span>)} />
+            </div>
           </div>
-          <WeeklyBars label="Feed items per week" unit="items" data={weekly(inbox.items.filter((i) => cat === 'all' || i.categories?.includes(cat)))} />
+          <div className="mb-4 rounded-2xl border border-line bg-white p-4 shadow-card md:p-5">
+            <WeeklyBars label={`Items fetched per week${cat !== 'all' ? ` · ${cat} only` : ''}`} unit="items" data={weekly(inbox.items.filter((i) => cat === 'all' || i.categories?.includes(cat)))} />
+          </div>
           <p className="label-mono mb-3 flex flex-wrap justify-between gap-2 text-faint"><span>{items.length} item{items.length === 1 ? '' : 's'}</span><span className={keptThisWeek >= 5 ? 'text-electric-600' : ''}>{keptThisWeek}/5 kept this week</span></p>
           {items.length ? (
             <ul className="overflow-hidden rounded-2xl border border-line bg-white shadow-card">
               {items.map((i) => (
-                <li key={i.id} className="group flex gap-4 border-b border-line p-4 last:border-0 hover:bg-paper/60">
+                <li key={i.id} className="cv-auto-sm group flex gap-4 border-b border-line p-4 last:border-0 hover:bg-paper/60 md:p-5">
                   <span aria-hidden="true" className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl font-mono text-xs font-semibold ${i.official ? 'bg-navy text-paper' : 'bg-navy-50 text-navy'}`}>{initials(i.sourceName)}</span>
                   <div className="min-w-0 grow">
-                    <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
-                      <span className="font-semibold text-ink">{i.sourceName}</span>
-                      <span>{ago(i.date) || 'no date'}</span>
-                      {i.official && <Badge tone="navy">official</Badge>}
-                      {i.categories?.map((c) => <Badge key={c} title={V.category_names[c]}>{c}</Badge>)}
-                      {i.state !== 'new' && <Badge tone={i.state === 'triaged' ? 'ok' : 'muted'}>{i.state}</Badge>}
-                    </p>
-                    <a href={i.link} target="_blank" rel="noreferrer" className="mt-1 block font-display text-[1.0625rem] font-[600] leading-snug text-ink group-hover:text-navy">{i.title}</a>
-                    {i.summary && <p className="mt-1 line-clamp-2 text-sm text-muted">{i.summary}</p>}
+                    {/* Meta row: source and date on the left with clear separation; labels on the right. */}
+                    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5">
+                      <p className="flex min-w-0 items-center gap-2 text-xs text-muted">
+                        <span className="truncate font-semibold text-ink">{i.sourceName}</span>
+                        <span aria-hidden="true" className="text-faint">·</span>
+                        <time dateTime={i.date ?? undefined} title={i.date ? new Date(i.date).toLocaleString() : undefined} className="whitespace-nowrap">{ago(i.date) || 'no date'}</time>
+                      </p>
+                      <p className="flex shrink-0 flex-wrap items-center gap-1.5">
+                        {i.official && <Badge tone="navy">official</Badge>}
+                        {i.categories?.map((c) => <Badge key={c} title={V.category_names[c]}>{c}</Badge>)}
+                        {i.state !== 'new' && <Badge tone={i.state === 'triaged' ? 'ok' : 'muted'}>{i.state}</Badge>}
+                      </p>
+                    </div>
+                    <a href={i.link} target="_blank" rel="noreferrer" className="mt-2 block font-display text-card font-[600] text-ink group-hover:text-navy">{i.title}<span className="sr-only"> (opens in a new tab)</span></a>
+                    {i.summary && <p className="measure mt-1 line-clamp-2 text-sm text-muted">{i.summary}</p>}
                     {i.state === 'new' && (
                       <p className="mt-3 flex gap-2">
                         <button type="button" onClick={() => setKeep(i)} className="rounded-lg bg-navy px-3 py-1 text-xs font-semibold text-paper hover:bg-navy-900">Keep<span className="sr-only"> {i.title}</span></button>
@@ -81,8 +102,9 @@ export default function Radar({ records, inbox, reload }) {
           ) : <Empty title="Nothing in this view">Change the filters, or fetch fresh items with <code className="font-mono">npm run feeds</code> and rebuild with <code className="font-mono">npm run data</code>.</Empty>}
         </div>
 
-        <aside className="space-y-5">
-          <Panel title="Sunday routine · ≤ 45 min">
+        <aside className="space-y-5 lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:self-start lg:overflow-y-auto scroll-quiet">
+          <FeedTime feed={feed} weekMinutes={weekMinutes} />
+          <Panel title={`Sunday routine · ≤ ${BUDGET} min`}>
             <ol className="space-y-2 text-sm">
               {[['npm run feeds', 'fetch every source'], ['Keep or dismiss', 'here, or npm run triage; keeping needs a maturity label'], ['Keep at most 5', 'link each to a topic, experiment or idea'], ['Manual checks', 'the sources below with no feed']].map(([a, b], n) => (
                 <li key={a} className="flex gap-3"><span className="font-mono text-xs font-semibold text-navy">{n + 1}</span><span><span className="font-mono text-[0.8125rem] font-semibold">{a}</span><span className="block text-xs text-muted">{b}</span></span></li>
@@ -184,6 +206,67 @@ function KeepDialog({ item, records, writable, onClose, onDone }) {
         {error && <p role="alert" className="rounded-xl border border-critical/30 bg-critical/5 px-3 py-2 text-sm text-critical">{error}</p>}
       </form>
     </Modal>
+  );
+}
+
+// ---- Feed time: minutes logged per day in progress/plan.json (feed_minutes), never estimated. ----
+const BUDGET = 45; // the weekly Radar routine, Sunday (ARCHITECTURE §6.3, IR-06)
+const isoDay = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const mondayBack = (k) => { const m = new Date(); m.setHours(0, 0, 0, 0); m.setDate(m.getDate() - ((m.getDay() + 6) % 7) - k * 7); return m; };
+function minutesInWeek(feed, k) {
+  const a = mondayBack(k); let n = 0;
+  for (let d = 0; d < 7; d++) { const x = new Date(a); x.setDate(x.getDate() + d); n += feed?.[isoDay(x)] ?? 0; }
+  return n;
+}
+
+function FeedTime({ feed, weekMinutes }) {
+  const [min, setMin] = useState('');
+  const [day, setDay] = useState(() => isoDay(new Date()));
+  const data = Array.from({ length: 8 }, (_, i) => { const k = 7 - i; const a = mondayBack(k); return { label: a.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }), title: `week of ${a.toLocaleDateString(undefined, { day: 'numeric', month: 'long' })}`, n: minutesInWeek(feed, k) }; });
+  const thisWeek = Array.from({ length: 7 }, (_, d) => { const x = mondayBack(0); x.setDate(x.getDate() + d); return [isoDay(x), x]; }).filter(([k]) => feed?.[k]);
+  const left = BUDGET - weekMinutes;
+  const submit = (e) => {
+    e.preventDefault();
+    const n = Math.round(Number(min));
+    if (!n || n < 1 || n > 600) return toast('Enter the minutes you spent: 1 to 600.', 'error');
+    logFeedMinutes(day, n); setMin('');
+    toast(`Logged ${n} min of feed time for ${new Date(`${day}T12:00`).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })}.`);
+  };
+  return (
+    <Panel title="Feed time">
+      <p className="text-sm"><span className="font-display text-stat font-[650] tabular-nums">{weekMinutes}</span><span className="text-muted"> of {BUDGET} min this week</span></p>
+      <p className={`mt-1 text-xs ${left < 0 ? 'font-semibold text-critical' : 'text-muted'}`}>{left < 0 ? `${-left} min over the weekly budget.` : weekMinutes ? `${left} min left in the budget.` : 'Nothing logged this week yet.'}</p>
+      <form onSubmit={submit} className="mt-3 flex flex-wrap items-end gap-2">
+        <label className="text-xs font-medium text-muted">Minutes
+          <input type="number" inputMode="numeric" min="1" max="600" value={min} onChange={(e) => setMin(e.target.value)} placeholder="30" className="mt-1 block w-20 rounded-lg border border-line bg-white px-2 py-1.5 text-sm text-ink" />
+        </label>
+        <label className="text-xs font-medium text-muted">Day
+          <input type="date" value={day} max={isoDay(new Date())} onChange={(e) => setDay(e.target.value || isoDay(new Date()))} className="mt-1 block rounded-lg border border-line bg-white px-2 py-1.5 font-mono text-xs text-ink" />
+        </label>
+        <button type="submit" className="rounded-lg bg-navy px-3 py-2 text-xs font-semibold text-paper hover:bg-navy-900">Log time</button>
+      </form>
+      {thisWeek.length > 0 && (
+        <ul className="mt-3 space-y-1 text-xs">{thisWeek.map(([k, x]) => (
+          <li key={k} className="flex items-center justify-between gap-2"><span className="text-muted">{x.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })}</span>
+            <span className="flex items-center gap-2"><span className="font-mono">{feed[k]} min</span><button type="button" onClick={() => logFeedMinutes(k, -feed[k])} className="text-faint hover:text-critical" aria-label={`Clear ${feed[k]} minutes logged on ${k}`}>✕</button></span></li>
+        ))}</ul>
+      )}
+      <div className="mt-4 border-t border-line pt-3">
+        <p className="label-mono text-faint">Last 6 weeks · target {BUDGET} min</p>
+        <ul className="mt-2 space-y-1.5" aria-label="Feed minutes per week">
+          {data.slice(-6).map((w) => (
+            <li key={w.label} className="grid grid-cols-[3.25rem_minmax(0,1fr)_3.25rem] items-center gap-2 text-xs" title={w.title}>
+              <span className="whitespace-nowrap font-mono text-faint">{w.label}</span>
+              <span className="relative h-2 rounded-full bg-line">
+                <span className={`absolute inset-y-0 left-0 rounded-full ${w.n > BUDGET ? 'bg-critical' : 'bg-navy'}`} style={{ width: `${Math.min(100, (w.n / BUDGET) * 100)}%` }} />
+              </span>
+              <span className={`text-right font-mono ${w.n > BUDGET ? 'text-critical' : w.n ? 'text-ink' : 'text-faint'}`}>{w.n} min</span>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-2 text-xs text-faint">Only what you log here, never an estimate. Saved to progress/plan.json.</p>
+      </div>
+    </Panel>
   );
 }
 

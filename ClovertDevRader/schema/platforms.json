@@ -1,0 +1,249 @@
+{
+  "_about": "Thumbnail Studio platform specifications. Edit here when a platform changes its rules. Every platform has a source and a status: 'official' = read on the platform's own help page on the date given; 'unverified' = no official page was found, values come from third-party guides and every check that uses them says so. Do not raise a status to 'official' without reading the platform's own page. 'conventions' are Studio rules of thumb, not platform rules. Status 'convention' = a common size the Studio offers for posts; no platform rule is claimed. Status 'partial' = some values are from the platform's own documentation (listed in the note), the rest are common practice.",
+  "verified_on": "2026-12-18",
+  "conventions": {
+    "margin": 0.045,
+    "small_preview_width": {
+      "landscape": 160,
+      "vertical": 110
+    },
+    "min_text_px_at_small_preview": 8,
+    "headline_words": 4,
+    "max_layers": 8,
+    "source": "Topic 'Thumbnails and titles' (check at 160 px wide; four words or fewer, records/_templates/video.md)."
+  },
+  "platforms": [
+    {
+      "id": "youtube",
+      "name": "YouTube",
+      "status": "official",
+      "source": "https://support.google.com/youtube/answer/72431",
+      "note": "Official page: 1280×720 recommended, minimum width 640 px. JPG/PNG (also GIF, BMP) and the 2 MB limit are from the same page as archived on 2022-06-30; the current page did not show them in the search snapshot of 2026-12-18. Shorts cannot take a custom thumbnail the way long-form videos can (official page).",
+      "outputs": [
+        {
+          "id": "youtube-video",
+          "name": "Video thumbnail",
+          "w": 1280,
+          "h": 720,
+          "ratio": "16:9",
+          "min_w": 640,
+          "formats": [
+            "jpg",
+            "png"
+          ],
+          "max_bytes": 2097152,
+          "crop": null,
+          "avoid": [
+            {
+              "name": "duration badge (bottom-right)",
+              "x": 0.82,
+              "y": 0.84,
+              "w": 0.18,
+              "h": 0.16,
+              "kind": "convention"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "facebook",
+      "name": "Facebook",
+      "status": "partial",
+      "source": "https://developers.facebook.com/docs/graph-api/reference/video/thumbnails",
+      "note": "Official (Meta Graph API, Video Thumbnails, read 2026-12-18): \"Maximum thumbnail file size 10MB\" and \"We recommend that you use thumbnails with the same aspect ratio as the video.\" No pixel size or format list is published for Page videos; 1280×720 and 1080×1920 follow common practice (and Meta's game-stream guidance recommends 1920×1080, JPEG or PNG, under 3 MB).",
+      "outputs": [
+        {
+          "id": "facebook-video",
+          "name": "Landscape video thumbnail",
+          "w": 1280,
+          "h": 720,
+          "ratio": "16:9",
+          "min_w": null,
+          "formats": [
+            "jpg",
+            "png"
+          ],
+          "max_bytes": 10485760,
+          "crop": null,
+          "avoid": []
+        },
+        {
+          "id": "facebook-reel",
+          "name": "Reel thumbnail",
+          "w": 1080,
+          "h": 1920,
+          "ratio": "9:16",
+          "min_w": null,
+          "formats": [
+            "jpg",
+            "png"
+          ],
+          "max_bytes": 10485760,
+          "crop": null,
+          "avoid": []
+        }
+      ]
+    },
+    {
+      "id": "instagram",
+      "name": "Instagram",
+      "status": "official",
+      "source": "https://help.instagram.com/1038071743007909",
+      "note": "Instagram Help (\"Reel size & aspect ratios\"): the Reel cover is shown at 420×654 px (1:1.55) and cannot be changed after posting. Meta Instagram Graph API (IG User Media): cover image JPEG, 8 MB maximum, 9:16 recommended to avoid cropping. The help page renders in the browser, so its wording was read from search-engine excerpts of the official page on 2026-12-18.",
+      "outputs": [
+        {
+          "id": "instagram-reel",
+          "name": "Reel cover",
+          "w": 1080,
+          "h": 1920,
+          "ratio": "9:16",
+          "min_w": null,
+          "formats": [
+            "jpg"
+          ],
+          "max_bytes": 8388608,
+          "crop": {
+            "name": "cover as shown (1:1.55, official)",
+            "x": 0,
+            "y": 0.0641,
+            "w": 1,
+            "h": 0.8719
+          },
+          "avoid": []
+        }
+      ]
+    },
+    {
+      "id": "tiktok",
+      "name": "TikTok",
+      "status": "unverified",
+      "source": "https://buffer.com/free-tools/image-resizer/tiktok",
+      "note": "No official TikTok page found. Guides list a 1080×1920 cover with a 3:4 centre crop on the profile grid. Sources disagree on whether a custom image can be uploaded (native app: yes per Kapwing; API and some tools: frame from the video only). Searched again on 2026-12-18 (support.tiktok.com, tiktok.com): only user-made pages describe the cover (choose a frame or upload an image with Edit cover, reportedly within 7 days of posting); no official specification was found.",
+      "outputs": [
+        {
+          "id": "tiktok-cover",
+          "name": "Video cover",
+          "w": 1080,
+          "h": 1920,
+          "ratio": "9:16",
+          "min_w": null,
+          "formats": [
+            "jpg",
+            "png"
+          ],
+          "max_bytes": null,
+          "crop": {
+            "name": "profile grid (3:4 centre, unverified)",
+            "x": 0,
+            "y": 0.125,
+            "w": 1,
+            "h": 0.75
+          },
+          "avoid": []
+        }
+      ]
+    },
+    {
+      "id": "twitch",
+      "name": "Twitch",
+      "status": "official",
+      "source": "https://help.twitch.tv/s/article/how-do-thumbnails-work",
+      "note": "Twitch Help (\"How do Thumbnails Work?\", and the 2015 Twitch blog on custom VOD thumbnails): thumbnails must be 16:9, minimum 1280×720 px; you must hold the rights to the image. No file-size limit or format list is published. The help page renders in the browser, so its wording was read from search-engine excerpts of the official page on 2026-12-18.",
+      "outputs": [
+        {
+          "id": "twitch-video",
+          "name": "Video / highlight thumbnail",
+          "w": 1280,
+          "h": 720,
+          "ratio": "16:9",
+          "min_w": 1280,
+          "formats": [
+            "jpg",
+            "png"
+          ],
+          "max_bytes": null,
+          "crop": null,
+          "avoid": []
+        }
+      ]
+    },
+    {
+      "id": "general",
+      "name": "General",
+      "status": "convention",
+      "source": "",
+      "note": "Common post sizes the Studio offers for community posts and feeds: square 1:1 and portrait 4:5. They are conventions, not a platform specification; check the target platform before publishing.",
+      "outputs": [
+        {
+          "id": "square-post",
+          "name": "Square post",
+          "w": 1080,
+          "h": 1080,
+          "ratio": "1:1",
+          "min_w": null,
+          "formats": [
+            "jpg",
+            "png"
+          ],
+          "max_bytes": null,
+          "crop": null,
+          "avoid": []
+        },
+        {
+          "id": "portrait-post",
+          "name": "Portrait post",
+          "w": 1080,
+          "h": 1350,
+          "ratio": "4:5",
+          "min_w": null,
+          "formats": [
+            "jpg",
+            "png"
+          ],
+          "max_bytes": null,
+          "crop": null,
+          "avoid": []
+        }
+      ]
+    }
+  ],
+  "packs": [
+    {
+      "id": "youtube",
+      "name": "YouTube pack",
+      "note": "Video thumbnail, a square community post and a vertical cover for clips.",
+      "outputs": [
+        "youtube-video",
+        "square-post",
+        "instagram-reel"
+      ]
+    },
+    {
+      "id": "social",
+      "name": "Social pack",
+      "note": "Vertical covers for Reels and TikTok, a landscape Facebook thumbnail and a square post.",
+      "outputs": [
+        "instagram-reel",
+        "tiktok-cover",
+        "facebook-video",
+        "square-post"
+      ]
+    },
+    {
+      "id": "everything",
+      "name": "Every output",
+      "note": "One file for every output the Studio knows.",
+      "outputs": [
+        "youtube-video",
+        "facebook-video",
+        "facebook-reel",
+        "instagram-reel",
+        "tiktok-cover",
+        "twitch-video",
+        "square-post",
+        "portrait-post"
+      ]
+    }
+  ]
+}
